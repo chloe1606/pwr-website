@@ -33,8 +33,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <details className="mobile-menu">
               <summary>Menu <span aria-hidden="true">☰</span></summary>
               <nav aria-label="Mobile navigation">
-                {links.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
-                <Link href="/join">Try a free run ↗</Link>
+                {links.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
+                <a href="/join">Try a free run ↗</a>
               </nav>
             </details>
           </div>
