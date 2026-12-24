@@ -27,6 +27,7 @@ async function Section({ params }: { params: Promise<{ section: string }> }) {
           {page.links.map((link, index) => (
             <article className="feature-card" style={{ backgroundColor: cardColor(index) }} key={link.href}>
               <h3>{link.title}</h3>
+              {"description" in link && <p>{link.description}</p>}
               <Link className="card-link" href={link.href}>Read more <span aria-hidden="true">▶</span></Link>
             </article>
           ))}

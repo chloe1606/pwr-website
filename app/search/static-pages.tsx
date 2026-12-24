@@ -21,6 +21,6 @@ export const staticPages = [
   ...Object.entries(sections).map(([slug, section]) => ({
     title: section.title,
     href: `/explore/${slug}`,
-    text: [section.intro, ...section.links.map((link) => link.title)].join(" "),
+    text: [section.intro, ...section.links.map((link) => `${link.title} ${"description" in link ? link.description : ""}`)].join(" "),
   })),
 ];
