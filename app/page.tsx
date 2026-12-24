@@ -30,7 +30,7 @@ async function HomeContent() {
             <div className="hero-copy">
               <h1>{home.headingFirst}<br /><em>{home.headingHighlight}</em><br />{home.headingLast}</h1>
               <p className="hero-intro">{home.introduction}</p>
-              <div className="actions"><Link className="button button-dark" href="/join">{home.primaryLinkText} <span aria-hidden="true">↗</span></Link><Link className="text-link" href="/weekly-runs">{home.secondaryLinkText} <span aria-hidden="true">→</span></Link></div>
+              <div className="actions"><Link className="button button-dark" href="/join">{home.primaryLinkText}</Link><Link className="text-link" href="/weekly-runs">{home.secondaryLinkText} <span aria-hidden="true">▶</span></Link></div>
             </div>
           </div>
           <Image className="home-photo" src={photoUrl} alt={home.photo.alt} width={width} height={height} sizes="(max-width: 700px) calc(100vw - 2rem), (max-width: 1368px) calc(100vw - 3rem), 1320px" priority />
@@ -38,7 +38,7 @@ async function HomeContent() {
       </section>
 
       <section className="section wrap">
-        <div className="card-grid">{home.cards.map((card, index) => <article className={`feature-card ${cardColors[index]}`} key={card._key}><h3>{card.title}</h3><p>{card.text}</p><Link className="card-link" href={card.href}>{card.linkText} <span aria-hidden="true">↗</span></Link></article>)}</div>
+        <div className="card-grid">{home.cards.map((card, index) => <article className={`feature-card ${cardColors[index]}`} key={card._key}><h3>{card.title}</h3><p>{card.text}</p><Link className="card-link" href={card.href}>{card.linkText} <span aria-hidden="true">▶</span></Link></article>)}</div>
       </section>
     </>
   );

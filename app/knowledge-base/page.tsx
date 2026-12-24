@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { cachedSanity } from "@/sanity/lib/live";
 import { articlesQuery } from "@/sanity/lib/queries";
+import { cardColor } from "@/app/card-colors";
 
 export const metadata: Metadata = { title: "Knowledge base" };
 
@@ -15,12 +16,12 @@ async function Articles() {
 
   return (
     <div className="card-grid">
-      {articles.map((article) => (
-        <article className="feature-card sage" key={article._id}>
+      {articles.map((article, index) => (
+        <article className="feature-card" style={{ backgroundColor: cardColor(index) }} key={article._id}>
           <h3>{article.title}</h3>
           {article.summary && <p>{article.summary}</p>}
           <Link className="card-link" href={`/knowledge-base/${encodeURIComponent(article.slug)}`}>
-            Read article <span aria-hidden="true">↗</span>
+            Read article <span aria-hidden="true">▶</span>
           </Link>
         </article>
       ))}

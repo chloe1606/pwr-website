@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { cardColor } from "@/app/card-colors";
 
 const sections = {
   "club-races": {
@@ -88,9 +89,9 @@ async function Section({ params }: { params: Promise<{ section: string }> }) {
       <section className="section wrap">
         <div className="card-grid">
           {page.links.map((link, index) => (
-            <article className={`feature-card ${["sage", "peach", "yellow"][index % 3]}`} key={link.href}>
+            <article className="feature-card" style={{ backgroundColor: cardColor(index) }} key={link.href}>
               <h3>{link.title}</h3>
-              <Link className="card-link" href={link.href}>Read more <span aria-hidden="true">↗</span></Link>
+              <Link className="card-link" href={link.href}>Read more <span aria-hidden="true">▶</span></Link>
             </article>
           ))}
         </div>
