@@ -11,4 +11,14 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). Run `npm run lint` and `npm run build` to check the site.
 
-The woodland illustration in `public/woodland-placeholder.svg` is a replaceable placeholder. The club logo was not available in the repository; add the supplied logo to the header and favicon when it is available. Club arrangements and event dates should be confirmed before publishing.
+## Sanity content
+
+The standalone Studio is in the sibling `../studio-pwr-website` directory. Run `npm install` and `npm run dev` there, then open [http://localhost:3333](http://localhost:3333). The Studio uses project `5ep6tsbr` and the public `production` dataset. Edit and publish the Homepage document to update its text, cards and club photo. Add alternative text when changing the photo. Published knowledge base articles appear at `/knowledge-base`. The Member events and Petts Wood 10K articles also supply the content of `/events` and `/petts-wood-10k` respectively. Other pages remain in code.
+
+The website needs `NEXT_PUBLIC_SANITY_PROJECT_ID=5ep6tsbr` and `NEXT_PUBLIC_SANITY_DATASET=production` in its `.env.local` and hosting environment. Published content is public and does not require a token. Run `npm run typegen` in the Studio after changing its schema or the site's Sanity queries.
+
+In Studio, knowledge base articles are grouped by their Category field. Articles without a recognised category remain available under Uncategorised and All articles. These groups do not restrict access or change website URLs.
+
+The main navigation groups the existing pages by audience and topic. The `/explore/*` index pages are maintained in code and link to published Sanity articles; member pages are public, not login-protected.
+
+Club arrangements and event dates should be confirmed before publishing.
