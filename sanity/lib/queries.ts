@@ -15,6 +15,12 @@ export const articlesQuery = defineQuery(`
   }
 `)
 
+export const searchArticlesQuery = defineQuery(`
+  *[_type == "article" && defined(slug.current)] {
+    _id, title, summary, "slug": slug.current, "bodyText": pt::text(body)
+  }
+`)
+
 export const articleQuery = defineQuery(`
   *[_type == "article" && slug.current == $slug][0] {
     title, summary, body

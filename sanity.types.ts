@@ -299,6 +299,17 @@ export type ArticlesQueryResult = Array<{
 }>;
 
 // Source: ../pwr-website/sanity/lib/queries.ts
+// Variable: searchArticlesQuery
+// Query: *[_type == "article" && defined(slug.current)] {    _id, title, summary, "slug": slug.current, "bodyText": pt::text(body)  }
+export type SearchArticlesQueryResult = Array<{
+  _id: string;
+  title: string;
+  summary: string | null;
+  slug: string;
+  bodyText: string;
+}>;
+
+// Source: ../pwr-website/sanity/lib/queries.ts
 // Variable: articleQuery
 // Query: *[_type == "article" && slug.current == $slug][0] {    title, summary, body  }
 export type ArticleQueryResult = {
@@ -355,6 +366,7 @@ declare global {
   interface SanityQueries {
     '\n  *[_id == "homePage" && _type == "homePage"][0] {\n    headingFirst, headingHighlight, headingLast, introduction,\n    primaryLinkText, secondaryLinkText,\n    photo { ..., asset->{_id, metadata {dimensions}} },\n    cards[] { _key, title, text, linkText, href }\n  }\n': HomePageQueryResult;
     '\n  *[_type == "article" && defined(slug.current)] | order(title asc) {\n    _id, title, summary, "slug": slug.current\n  }\n': ArticlesQueryResult;
+    '\n  *[_type == "article" && defined(slug.current)] {\n    _id, title, summary, "slug": slug.current, "bodyText": pt::text(body)\n  }\n': SearchArticlesQueryResult;
     '\n  *[_type == "article" && slug.current == $slug][0] {\n    title, summary, body\n  }\n': ArticleQueryResult;
     '\n  *[_type == "article" && _id == $id][0] {\n    title, summary, body\n  }\n': PageArticleQueryResult;
   }

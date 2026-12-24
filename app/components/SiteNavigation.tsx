@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, type KeyboardEvent } from "react";
 import { navigation } from "@/app/navigation";
+import { SearchForm } from "./SearchForm";
 
 export function SiteNavigation() {
   const header = useRef<HTMLElement>(null);
@@ -45,6 +46,7 @@ export function SiteNavigation() {
           <span className="brand-name">Petts Wood<br />Runners</span>
         </Link>
         <nav className="desktop-nav" aria-label="Main navigation">{links("desktop-navigation")}</nav>
+        <SearchForm id="header-search" className="header-search" />
         <Link className="button button-dark header-cta" href="/join" onClick={closeMenus}>Join us</Link>
         <details className="mobile-menu">
           <summary className="menu-toggle" aria-label="Navigation menu">
@@ -52,7 +54,10 @@ export function SiteNavigation() {
               <path d="M5 8h22M5 16h22M5 24h22" />
             </svg>
           </summary>
-          <nav aria-label="Mobile navigation">{links("mobile-navigation")}</nav>
+          <nav aria-label="Mobile navigation">
+            <SearchForm id="mobile-search" className="mobile-search" />
+            {links("mobile-navigation")}
+          </nav>
         </details>
       </div>
     </header>
