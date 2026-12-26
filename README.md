@@ -28,3 +28,36 @@ The main navigation groups the existing pages by audience and topic. The `/explo
 Website search includes published Sanity articles, the Homepage and the public pages maintained in code. If a new code-maintained page is added, include it in `app/search/static-pages.tsx` so it can be found.
 
 Club arrangements and event dates should be confirmed before publishing.
+
+## Cloudflare deployment
+
+`wrangler.jsonc` targets the `pettswoodrunners` Worker. Its `WORKER_SELF_REFERENCE` service must match that name, including any deployment name override.
+
+The OpenNext adapter builds the website into `.open-next`. Use Node.js 22.19 or newer and run:
+
+```bash
+npm ci
+npm run build:cloudflare
+npm run preview
+```
+
+`preview` runs the site in the local Workers runtime, with local cache storage; it does not deploy. The usual `npm run dev` workflow still works. Generated Cloudflare types can be refreshed with `npm run cf-typegen`.
+
+Before the first deployment, enable R2 in the target Cloudflare account and create the cache bucket:
+
+```bash
+npx wrangler login
+npx wrangler r2 bucket create pettswoodrunners-cache
+```
+
+These commands are manual deployment prerequisites, not part of the build. If a suitable bucket already exists, change `bucket_name` in `wrangler.jsonc` instead. R2, Durable Objects and Cloudflare Images can incur usage charges; review the account's plans before deploying.
+
+The configuration uses R2 for incremental caching, Durable Objects for revalidation and tag invalidation, and the Images binding for Next.js image optimization. Cache interception stays disabled to preserve Partial Prerendering.
+
+OpenNext currently warns that Cache Components support is incomplete. This site uses `cacheComponents` and `"use cache"` with Sanity; keep those settings intact, but test content refresh on the deployed Worker before production cutover. The local preview can render published content without a CORS entry, but Sanity's browser-side live updates require an allowed origin.
+
+For Cloudflare Workers Builds, set the root to this repository's root, the build command to `npm run build:cloudflare`, and the deploy command to `npx opennextjs-cloudflare deploy`. Add `NEXT_PUBLIC_SANITY_PROJECT_ID=5ep6tsbr` and `NEXT_PUBLIC_SANITY_DATASET=production` under **Build variables and secrets**; runtime values are supplied by `wrangler.jsonc`. Select a supported Node.js version in the build settings.
+
+Alternatively, `npm run deploy` builds and deploys from a logged-in terminal. Neither the cache bucket nor the deployed Worker is created by installing dependencies.
+
+Add the deployed origin to Sanity's CORS allowlist for Live Content API access. Verify a published Sanity edit updates the deployed site before switching the club's domain. See the [OpenNext setup](https://opennext.js.org/cloudflare/get-started) and [caching guide](https://opennext.js.org/cloudflare/caching).
