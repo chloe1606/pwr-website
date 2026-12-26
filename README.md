@@ -17,9 +17,13 @@ The standalone Studio is in the sibling `../studio-pwr-website` directory. Run `
 
 Only the Homepage's first heading line is required. Leave the highlighted and last lines blank for a single heading such as "Come for a run"; empty lines are not displayed. Changes to Studio field validation require redeploying the hosted Studio, as well as deploying any accompanying website code changes.
 
-On the Member events page, a paragraph or top-level list item containing only a link appears as a coloured card. Links within other text remain inline.
+Member events combines club competitions and external races on `/events`: **Club races & challenges** contains Grand Prix, Yacht Races and Fun runs; **Races & leagues** contains Assembly League and Kent Fitness League, with the calendar separately. The former `/explore/club-races` and `/explore/leagues` pages permanently redirect here and are no longer separate menu or search entries. The individual league articles remain published. Keep these section headings and links in the Member events Sanity article. A paragraph or top-level list item containing only a link appears as a coloured card; links within other text remain inline.
+
+For a Member events card with a description, use a top-level list item with a bold title first, plain description text, and a single link at the end whose text is the call to action. Keep description text unformatted. The two section headings above give their cards sage and peach colours respectively. A link to `/knowledge-base/calendar` renders as a compact calendar box; keep it first in the article body to show it near the top. Its title, description and link text use the same card format. The article Summary supplies the opening sentence.
 
 On Reports to members, keep each meeting heading as a Heading 2 beginning with its four-digit year (for example, `2026 annual general meeting`), with its links underneath. Keep headings for the same year together. The newest year is shown automatically; earlier years appear in expandable sections. Put page-wide text before the first meeting heading.
+
+Grand Prix articles (`grand-prix` or `grand-prix-YYYY`) use raised boxes for their Heading 2 sections and a quick-links navigation. Fixture paragraphs in the format `#1 | 25 January | Race name | Race Report` display as readable rows, preserving report links. Under a Heading 2 named `Previous years`, use a Heading 2 containing only the year, or a bold year on its own, followed by that year's content. Each archived year is collapsed by default; existing inline bold year markers are also supported. All content and links remain editable in Sanity.
 
 Where we meet uses the Sanity article with slug `location`. Its directions and meeting information remain editable in Studio. The **Map address** field controls the responsive, lazy-loaded Google Map, without an API key; **Google Maps directions link** controls the directions button and must begin with `https://`. Both fields are required for this article and hidden on other articles. If the meeting location changes, update the map address, directions link and article text together, then Publish. Deploy the updated Studio and website once to enable these fields; subsequent map edits do not require deployment. No other article receives this map layout.
 
@@ -27,7 +31,9 @@ The website needs `NEXT_PUBLIC_SANITY_PROJECT_ID=5ep6tsbr` and `NEXT_PUBLIC_SANI
 
 In Studio, knowledge base articles are grouped by their Category field. Articles without a recognised category remain available under Uncategorised and All articles. These groups do not restrict access or change website URLs.
 
-The main navigation groups the existing pages by audience and topic. The `/explore/*` index pages are maintained in code and link to published Sanity articles; member pages are public, not login-protected.
+The main navigation groups the existing pages by audience and topic. Member events and Ballot place criteria are in the Members menu, alongside member information and resources; the calendar is linked from Member events rather than the menu, and there is no separate Club events menu. Desktop and mobile share these links. The `/explore/*` index pages are maintained in code and link to published Sanity articles; member pages are public, not login-protected.
+
+The former Welcome to PWR article is unpublished and retained as a Sanity draft. Its old `/knowledge-base/welcome-to-pwr` URL permanently redirects to `/about`.
 
 Website search includes published Sanity articles, the Homepage and the public pages maintained in code. If a new code-maintained page is added, include it in `app/search/static-pages.tsx` so it can be found.
 

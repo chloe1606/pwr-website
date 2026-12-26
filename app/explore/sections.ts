@@ -1,26 +1,8 @@
 export const sections = {
-  "club-races": {
-    title: "Club races and challenges",
-    intro: "Find out about the races and challenges that bring club members together.",
-    links: [
-      { title: "Grand Prix", href: "/knowledge-base/grand-prix-2026" },
-      { title: "PWR Yacht Races", href: "/knowledge-base/pwr-yacht-races" },
-      { title: "Fun runs", href: "/knowledge-base/fun-runs" },
-    ],
-  },
-  leagues: {
-    title: "Leagues",
-    intro: "Explore the leagues in which Petts Wood Runners take part.",
-    links: [
-      { title: "Assembly League", href: "/knowledge-base/assembly-league", description: "Find out how the club takes part and where to find the latest race information." },
-      { title: "Kent Fitness League", href: "/knowledge-base/kent-fitness-league", description: "Explore the league and find information on fixtures and results." },
-    ],
-  },
   "member-information": {
     title: "Member information",
     intro: "Useful information for running, training and taking part in club life. These pages are public.",
     links: [
-      { title: "Welcome to PWR", href: "/knowledge-base/welcome-to-pwr", description: "A friendly introduction to club life." },
       { title: "Joining and membership", href: "/join", description: "Plan your first run and find membership details." },
       { title: "Weekly runs", href: "/weekly-runs", description: "Explore club nights, training and social runs." },
       { title: "Where we meet", href: "/knowledge-base/location", description: "Find our meeting point and location information." },

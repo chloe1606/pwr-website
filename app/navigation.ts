@@ -12,21 +12,13 @@ export const navigation: (NavigationLink | NavigationGroup)[] = [
       { label: "Join the club", href: "/join" },
     ],
   },
-  {
-    label: "Club events",
-    links: [
-      { label: "Member events", href: "/events" },
-      { label: "Events calendar", href: "/knowledge-base/calendar" },
-      { label: "Club races and challenges", href: "/explore/club-races" },
-      { label: "Leagues", href: "/explore/leagues" },
-      { label: "Ballot place criteria", href: "/knowledge-base/ballot-place-criteria" },
-    ],
-  },
   { label: "Petts Wood 10K", href: "/petts-wood-10k" },
   {
     label: "Members",
     links: [
       { label: "Member information", href: "/explore/member-information" },
+      { label: "Member events", href: "/events" },
+      { label: "Ballot place criteria", href: "/knowledge-base/ballot-place-criteria" },
       { label: "Club kit and perks", href: "/explore/kit-and-perks" },
       { label: "Safety and leaders’ guidance", href: "/explore/safety-and-guidance" },
       { label: "Records and awards", href: "/explore/records-and-awards" },
