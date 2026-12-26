@@ -45,7 +45,9 @@ npm run build:cloudflare
 npm run preview
 ```
 
-`preview` runs the site in the local Workers runtime, with local cache storage; it does not deploy. The usual `npm run dev` workflow still works. Generated Cloudflare types can be refreshed with `npm run cf-typegen`.
+`npm run dev` uses the standard Next.js development server and its local cache. The application does not access Cloudflare bindings directly, so this workflow does not initialise the Workers runtime or its Durable Objects.
+
+`preview` runs the built site in the local Workers runtime, with local cache storage and the Cloudflare bindings; it does not deploy. Use it to test Worker-specific behaviour. Generated Cloudflare types can be refreshed with `npm run cf-typegen`.
 
 Before the first deployment, enable R2 in the target Cloudflare account and create the cache bucket:
 
