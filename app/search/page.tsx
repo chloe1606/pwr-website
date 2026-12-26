@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { SearchForm } from "@/app/components/SearchForm";
 import { sanityFetch } from "@/sanity/lib/live";
-import { homePageQuery, searchArticlesQuery } from "@/sanity/lib/queries";
+import { homePageQuery, searchArticlesQuery, searchClubPagesQuery, clubContactsQuery } from "@/sanity/lib/queries";
 import { staticPages } from "./static-pages";
 
 export const metadata: Metadata = { title: "Search", robots: { index: false } };
@@ -17,14 +17,27 @@ function normalise(value: string) {
 async function Results({ query }: { query: string }) {
   if (!query) return <p>Enter a word or phrase to search the website.</p>;
 
-  const [{ data: articles }, { data: home }] = await Promise.all([
+  const [{ data: articles }, { data: home }, { data: clubPages }, { data: contacts }] = await Promise.all([
     sanityFetch({ query: searchArticlesQuery, perspective: "published", stega: false }),
     sanityFetch({ query: homePageQuery, perspective: "published", stega: false }),
+    sanityFetch({ query: searchClubPagesQuery, perspective: "published", stega: false }),
+    sanityFetch({ query: clubContactsQuery, perspective: "published", stega: false }),
   ]);
   if (!home) throw new Error("The published Sanity homepage could not be found.");
+  if (!contacts || clubPages.length !== 2) throw new Error("The published club pages or Club contacts could not be found for website search.");
 
   const pages: SearchResult[] = [
     ...staticPages,
+    ...clubPages.map((page) => ({
+      title: page.pageTitle,
+      href: page._id === "joiningPage" ? "/join" : "/weekly-runs",
+      summary: page.introduction,
+      text: [page.headingFirst, page.headingHighlight, page.mainHeading, page.bodyText,
+        page.secondaryText, page.asideHeading, page.asideText, page.cardsHeading,
+        page.cardsIntroduction, page.primaryLink.label, page.moreLink?.label,
+        ...(page.cards ?? []).flatMap((card) => [card.title, card.text]),
+        page._id === "joiningPage" ? contacts.membershipEmail : ""].join(" "),
+    })),
     {
       title: "Home",
       href: "/",

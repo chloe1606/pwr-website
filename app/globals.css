@@ -115,7 +115,7 @@ h4 { font-size: 1.15rem; line-height: 1.3; margin-bottom: .75rem; }
 .welcome h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; text-transform: none; letter-spacing: -.045em; }
 .welcome h2 em { color: #b94e2e; font-weight: 400; }
 .welcome p:not(.eyebrow) { max-width: 510px; margin: 1.5rem auto 2rem; line-height: 1.7; color: var(--muted); }
-.footer { background: #293e31 url('/footer-woodland.svg') repeat-x center bottom / auto 300px; color: #f8f6ed; padding-top: 4.5rem; }
+.footer { background: #293e31 url('/footer-woodland-layered.svg') repeat-x center bottom / auto 250px; color: #f8f6ed; padding-top: 4.5rem; }
 .footer-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); gap: 3rem; padding-bottom: 4rem; }
 .footer-brand { display: inline-block; color: #fff; font-size: 1.55rem; font-weight: 800; line-height: 1.1; text-decoration: none; text-transform: uppercase; }
 .footer p { color: #d0ddd1; font-size: .85rem; line-height: 1.7; margin-top: 1.4rem; }

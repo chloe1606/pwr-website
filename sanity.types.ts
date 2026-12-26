@@ -15,6 +15,195 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
+export type PrimaryLink = {
+  label: string;
+  href?: string;
+};
+
+export type MoreLink = {
+  label: string;
+  href: string;
+};
+
+export type ClubContacts = {
+  _id: string;
+  _type: "clubContacts";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  membershipRole: string;
+  membershipEmail: string;
+  trialEmailSubject: string;
+  additionalContacts?: Array<{
+    role: string;
+    name?: string;
+    email: string;
+    _key: string;
+  }>;
+};
+
+export type JoiningPage = {
+  _id: string;
+  _type: "joiningPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  pageTitle: string;
+  eyebrow: string;
+  headingFirst: string;
+  headingHighlight: string;
+  introduction: string;
+  mainEyebrow: string;
+  mainHeading: string;
+  mainBody: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  primaryLink: PrimaryLink;
+  secondaryBody?: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  asideEyebrow: string;
+  asideHeading: string;
+  asideBody: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  cardsEyebrow?: string;
+  cardsHeading?: string;
+  cardsIntroduction?: string;
+  cards?: Array<{
+    title: string;
+    text: string;
+    _key: string;
+  }>;
+  moreLink?: MoreLink;
+};
+
+export type WeeklyRunsPage = {
+  _id: string;
+  _type: "weeklyRunsPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  pageTitle: string;
+  eyebrow: string;
+  headingFirst: string;
+  headingHighlight: string;
+  introduction: string;
+  mainEyebrow: string;
+  mainHeading: string;
+  mainBody: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  primaryLink: PrimaryLink;
+  secondaryBody?: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  asideEyebrow: string;
+  asideHeading: string;
+  asideBody: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  cardsEyebrow?: string;
+  cardsHeading?: string;
+  cardsIntroduction?: string;
+  cards?: Array<{
+    title: string;
+    text: string;
+    _key: string;
+  }>;
+  moreLink?: MoreLink;
+};
+
 export type SanityImageAssetReference = {
   _ref: string;
   _type: "reference";
@@ -241,6 +430,11 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
+  | PrimaryLink
+  | MoreLink
+  | ClubContacts
+  | JoiningPage
+  | WeeklyRunsPage
   | SanityImageAssetReference
   | HomePage
   | SanityImageCrop
@@ -365,6 +559,125 @@ export type PageArticleQueryResult = {
   }>;
 } | null;
 
+// Source: ../pwr-website/sanity/lib/queries.ts
+// Variable: clubInfoPageQuery
+// Query: *[_id == $id && _type in ["weeklyRunsPage", "joiningPage"]][0] {    pageTitle, eyebrow, headingFirst, headingHighlight, introduction,    mainEyebrow, mainHeading, mainBody, primaryLink, secondaryBody,    asideEyebrow, asideHeading, asideBody,    cardsEyebrow, cardsHeading, cardsIntroduction, cards, moreLink  }
+export type ClubInfoPageQueryResult = {
+  pageTitle: string;
+  eyebrow: string;
+  headingFirst: string;
+  headingHighlight: string;
+  introduction: string;
+  mainEyebrow: string;
+  mainHeading: string;
+  mainBody: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  primaryLink: PrimaryLink;
+  secondaryBody: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }> | null;
+  asideEyebrow: string;
+  asideHeading: string;
+  asideBody: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  cardsEyebrow: string | null;
+  cardsHeading: string | null;
+  cardsIntroduction: string | null;
+  cards: Array<{
+    title: string;
+    text: string;
+    _key: string;
+  }> | null;
+  moreLink: MoreLink | null;
+} | null;
+
+// Source: ../pwr-website/sanity/lib/queries.ts
+// Variable: clubContactsQuery
+// Query: *[_id == "clubContacts" && _type == "clubContacts"][0] {    membershipRole, membershipEmail, trialEmailSubject, additionalContacts  }
+export type ClubContactsQueryResult = {
+  membershipRole: string;
+  membershipEmail: string;
+  trialEmailSubject: string;
+  additionalContacts: Array<{
+    role: string;
+    name?: string;
+    email: string;
+    _key: string;
+  }> | null;
+} | null;
+
+// Source: ../pwr-website/sanity/lib/queries.ts
+// Variable: searchClubPagesQuery
+// Query: *[_id in ["weeklyRunsPage", "joiningPage"] && _type in ["weeklyRunsPage", "joiningPage"]] {    _id, pageTitle, introduction,    "bodyText": pt::text(mainBody),    "secondaryText": pt::text(secondaryBody),    "asideText": pt::text(asideBody),    headingFirst, headingHighlight, mainHeading, asideHeading,    cardsHeading, cardsIntroduction, cards, primaryLink, moreLink  }
+export type SearchClubPagesQueryResult = Array<{
+  _id: string;
+  pageTitle: string;
+  introduction: string;
+  bodyText: string;
+  secondaryText: string;
+  asideText: string;
+  headingFirst: string;
+  headingHighlight: string;
+  mainHeading: string;
+  asideHeading: string;
+  cardsHeading: string | null;
+  cardsIntroduction: string | null;
+  cards: Array<{
+    title: string;
+    text: string;
+    _key: string;
+  }> | null;
+  primaryLink: PrimaryLink;
+  moreLink: MoreLink | null;
+}>;
+
 // Query TypeMap
 declare global {
   interface SanityQueries {
@@ -373,6 +686,9 @@ declare global {
     '\n  *[_type == "article" && defined(slug.current)] {\n    _id, title, summary, "slug": slug.current, "bodyText": pt::text(body)\n  }\n': SearchArticlesQueryResult;
     '\n  *[_type == "article" && slug.current == $slug][0] {\n    title, summary, body, mapAddress, mapDirectionsUrl\n  }\n': ArticleQueryResult;
     '\n  *[_type == "article" && _id == $id][0] {\n    title, summary, body\n  }\n': PageArticleQueryResult;
+    '\n  *[_id == $id && _type in ["weeklyRunsPage", "joiningPage"]][0] {\n    pageTitle, eyebrow, headingFirst, headingHighlight, introduction,\n    mainEyebrow, mainHeading, mainBody, primaryLink, secondaryBody,\n    asideEyebrow, asideHeading, asideBody,\n    cardsEyebrow, cardsHeading, cardsIntroduction, cards, moreLink\n  }\n': ClubInfoPageQueryResult;
+    '\n  *[_id == "clubContacts" && _type == "clubContacts"][0] {\n    membershipRole, membershipEmail, trialEmailSubject, additionalContacts\n  }\n': ClubContactsQueryResult;
+    '\n  *[_id in ["weeklyRunsPage", "joiningPage"] && _type in ["weeklyRunsPage", "joiningPage"]] {\n    _id, pageTitle, introduction,\n    "bodyText": pt::text(mainBody),\n    "secondaryText": pt::text(secondaryBody),\n    "asideText": pt::text(asideBody),\n    headingFirst, headingHighlight, mainHeading, asideHeading,\n    cardsHeading, cardsIntroduction, cards, primaryLink, moreLink\n  }\n': SearchClubPagesQueryResult;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

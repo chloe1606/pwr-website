@@ -6,6 +6,8 @@ import "@fontsource/sora/700.css";
 import "@fontsource/sora/800.css";
 import { SanityLive, revalidateSanityTags } from "@/sanity/lib/live";
 import { SiteNavigation } from "./components/SiteNavigation";
+import { FooterContacts } from "./components/ClubContacts";
+import { Suspense } from "react";
 import { navigation } from "./navigation";
 import "./globals.css";
 
@@ -52,7 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </nav>
             <div className="footer-contact">
               <p className="footer-heading">Say hello</p>
-              <a href="mailto:membership@pettswoodrunners.org">membership@pettswoodrunners.org</a>
+              <Suspense fallback={<span>Loading contacts…</span>}><FooterContacts /></Suspense>
               <p>
                 <a className="footer-map" href="https://www.google.com/maps/search/?api=1&amp;query=Willett+Recreation+Ground%2C+Crossway%2C+Petts+Wood%2C+BR5+1PE" aria-label="Find Willett Recreation Ground on Google Maps">
                   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

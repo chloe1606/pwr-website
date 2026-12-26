@@ -32,3 +32,29 @@ export const pageArticleQuery = defineQuery(`
     title, summary, body
   }
 `)
+
+export const clubInfoPageQuery = defineQuery(`
+  *[_id == $id && _type in ["weeklyRunsPage", "joiningPage"]][0] {
+    pageTitle, eyebrow, headingFirst, headingHighlight, introduction,
+    mainEyebrow, mainHeading, mainBody, primaryLink, secondaryBody,
+    asideEyebrow, asideHeading, asideBody,
+    cardsEyebrow, cardsHeading, cardsIntroduction, cards, moreLink
+  }
+`)
+
+export const clubContactsQuery = defineQuery(`
+  *[_id == "clubContacts" && _type == "clubContacts"][0] {
+    membershipRole, membershipEmail, trialEmailSubject, additionalContacts
+  }
+`)
+
+export const searchClubPagesQuery = defineQuery(`
+  *[_id in ["weeklyRunsPage", "joiningPage"] && _type in ["weeklyRunsPage", "joiningPage"]] {
+    _id, pageTitle, introduction,
+    "bodyText": pt::text(mainBody),
+    "secondaryText": pt::text(secondaryBody),
+    "asideText": pt::text(asideBody),
+    headingFirst, headingHighlight, mainHeading, asideHeading,
+    cardsHeading, cardsIntroduction, cards, primaryLink, moreLink
+  }
+`)
