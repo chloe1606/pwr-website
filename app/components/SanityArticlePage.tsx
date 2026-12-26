@@ -2,7 +2,7 @@ import { PortableText } from "next-sanity";
 import Link from "next/link";
 import { Suspense } from "react";
 import { cardColor } from "@/app/card-colors";
-import { cachedSanity } from "@/sanity/lib/live";
+import { sanityFetch } from "@/sanity/lib/live";
 import { pageArticleQuery } from "@/sanity/lib/queries";
 import type { PageArticleQueryResult } from "@/sanity.types";
 
@@ -38,7 +38,7 @@ function groupEventBody(body: ArticleBlock[]): BodyGroup[] {
 }
 
 async function ArticleContent({ id, eyebrow, linkCards }: { id: string; eyebrow: string; linkCards: boolean }) {
-  const { data: article } = await cachedSanity({ query: pageArticleQuery, params: { id }, perspective: "published", stega: false });
+  const { data: article } = await sanityFetch({ query: pageArticleQuery, params: { id }, perspective: "published", stega: false });
 
   if (!article) {
     throw new Error(`The published Sanity article "${id}" could not be found.`);

@@ -3,14 +3,14 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { createImageUrlBuilder } from "@sanity/image-url";
 import { client } from "@/sanity/lib/client";
-import { cachedSanity } from "@/sanity/lib/live";
+import { sanityFetch } from "@/sanity/lib/live";
 import { homePageQuery } from "@/sanity/lib/queries";
 
 const imageBuilder = createImageUrlBuilder(client);
 const cardColors = ["sage", "peach", "yellow"];
 
 async function HomeContent() {
-  const { data: home } = await cachedSanity({ query: homePageQuery, perspective: "published", stega: false });
+  const { data: home } = await sanityFetch({ query: homePageQuery, perspective: "published", stega: false });
   const dimensions = home?.photo?.asset?.metadata?.dimensions;
 
   if (!home || !home.photo?.asset || !dimensions || !home.photo.alt || home.cards?.length !== 3) {

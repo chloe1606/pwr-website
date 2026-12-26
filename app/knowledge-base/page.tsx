@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { cachedSanity } from "@/sanity/lib/live";
+import { sanityFetch } from "@/sanity/lib/live";
 import { articlesQuery } from "@/sanity/lib/queries";
 import { cardColor } from "@/app/card-colors";
 
 export const metadata: Metadata = { title: "Knowledge base" };
 
 async function Articles() {
-  const { data: articles } = await cachedSanity({ query: articlesQuery, perspective: "published", stega: false });
+  const { data: articles } = await sanityFetch({ query: articlesQuery, perspective: "published", stega: false });
 
   if (articles.length === 0) {
     return <p>There are no articles yet. Check back soon.</p>;

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { SearchForm } from "@/app/components/SearchForm";
-import { cachedSanity } from "@/sanity/lib/live";
+import { sanityFetch } from "@/sanity/lib/live";
 import { homePageQuery, searchArticlesQuery } from "@/sanity/lib/queries";
 import { staticPages } from "./static-pages";
 
@@ -18,8 +18,8 @@ async function Results({ query }: { query: string }) {
   if (!query) return <p>Enter a word or phrase to search the website.</p>;
 
   const [{ data: articles }, { data: home }] = await Promise.all([
-    cachedSanity({ query: searchArticlesQuery, perspective: "published", stega: false }),
-    cachedSanity({ query: homePageQuery, perspective: "published", stega: false }),
+    sanityFetch({ query: searchArticlesQuery, perspective: "published", stega: false }),
+    sanityFetch({ query: homePageQuery, perspective: "published", stega: false }),
   ]);
   if (!home) throw new Error("The published Sanity homepage could not be found.");
 

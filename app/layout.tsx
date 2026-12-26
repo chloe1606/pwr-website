@@ -4,7 +4,7 @@ import "@fontsource/sora/400.css";
 import "@fontsource/sora/600.css";
 import "@fontsource/sora/700.css";
 import "@fontsource/sora/800.css";
-import { SanityLive } from "@/sanity/lib/live";
+import { SanityLive, revalidateSanityTags } from "@/sanity/lib/live";
 import { SiteNavigation } from "./components/SiteNavigation";
 import { navigation } from "./navigation";
 import "./globals.css";
@@ -37,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a className="skip-link" href="#main">Skip to content</a>
         <SiteNavigation />
         <main id="main">{children}</main>
-        <SanityLive includeDrafts={false} />
+        <SanityLive includeDrafts={false} action={revalidateSanityTags} />
         <footer className="footer">
           <div className="wrap footer-grid">
             <div>

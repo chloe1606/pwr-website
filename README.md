@@ -52,9 +52,11 @@ npx wrangler r2 bucket create pettswoodrunners-cache
 
 These commands are manual deployment prerequisites, not part of the build. If a suitable bucket already exists, change `bucket_name` in `wrangler.jsonc` instead. R2, Durable Objects and Cloudflare Images can incur usage charges; review the account's plans before deploying.
 
-The configuration uses R2 for incremental caching, Durable Objects for revalidation and tag invalidation, and the Images binding for Next.js image optimization. Cache interception stays disabled to preserve Partial Prerendering.
+The configuration uses R2 for incremental caching, Durable Objects for revalidation and tag invalidation, and the Images binding for Next.js image optimization. Cache interception stays disabled.
 
-OpenNext currently warns that Cache Components support is incomplete. This site uses `cacheComponents` and `"use cache"` with Sanity; keep those settings intact, but test content refresh on the deployed Worker before production cutover. The local preview can render published content without a CORS entry, but Sanity's browser-side live updates require an allowed origin.
+The site uses standard Next.js tagged-fetch caching through Sanity's `defineLive`, not Cache Components or Partial Prerendering. The deployed Worker's live-revalidation response hung with Cache Components enabled. Keep `cacheComponents`, `partialPrefetching`, and `"use cache"` disabled unless that runtime issue is resolved and content refresh is tested.
+
+`SanityLive` listens for published changes in open browsers. Its server action validates the incoming tags with `parseTags` and expires matching fetch-cache entries immediately with `revalidateTag(tag, { expire: 0 })` before refreshing. The default stale-while-revalidate action regenerated the homepage from old fetch data in local Workers testing. Published content edits do not normally require deployment; deploying this caching change does. Live events are not a server-side webhook: without a connected browser, there is no guaranteed refresh interval. The local preview can render published content without a CORS entry, but Sanity's browser-side live updates require an allowed origin.
 
 For Cloudflare Workers Builds, set the root to this repository's root, the build command to `npm run build:cloudflare`, and the deploy command to `npx opennextjs-cloudflare deploy`. Add `NEXT_PUBLIC_SANITY_PROJECT_ID=5ep6tsbr` and `NEXT_PUBLIC_SANITY_DATASET=production` under **Build variables and secrets**; runtime values are supplied by `wrangler.jsonc`. Select a supported Node.js version in the build settings.
 
