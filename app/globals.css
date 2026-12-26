@@ -150,6 +150,17 @@ h4 { font-size: 1.15rem; line-height: 1.3; margin-bottom: .75rem; }
 .knowledge-article ul { list-style: disc; }
 .knowledge-article ol { list-style: decimal; }
 .knowledge-article a { text-decoration: underline; overflow-wrap: anywhere; }
+.knowledge-article.location-article { max-width: none; }
+.location-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; align-items: start; }
+.location-copy { max-width: 38rem; }
+.location-article h2 { font-size: 1.5rem; line-height: 1.3; letter-spacing: -.025em; text-transform: none; }
+.location-copy h2:first-child { margin-top: 0; }
+.location-map { padding: 1.5rem; background: var(--cream); border: 2px solid var(--ink); box-shadow: 7px 7px 0 var(--ink); }
+.location-map h2 { margin-top: 0; }
+.location-map iframe { display: block; width: 100%; height: 360px; border: 0; margin: 1.5rem 0; }
+.location-map .button { text-decoration: none; }
+.location-map-note { margin: 1rem 0 0; font-size: .8rem; color: var(--muted); }
+@media (max-width: 900px) { .location-layout { grid-template-columns: minmax(0, 1fr); gap: 2rem; }.location-map iframe { height: 320px; } }
 .search-page { max-width: 850px; overflow-wrap: anywhere; }
 .search-page > .search-form { max-width: 36rem; margin-bottom: 2rem; }
 .search-results { list-style: none; margin: 0; padding: 0; }

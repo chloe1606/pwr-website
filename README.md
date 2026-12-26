@@ -15,9 +15,13 @@ Open [http://localhost:3000](http://localhost:3000). Run `npm run lint` and `npm
 
 The standalone Studio is in the sibling `../studio-pwr-website` directory. Run `npm install` and `npm run dev` there, then open [http://localhost:3333](http://localhost:3333). The Studio uses project `5ep6tsbr` and the public `production` dataset. Edit and publish the Homepage document to update its text, cards and club photo. Add alternative text when changing the photo. Published knowledge base articles appear at `/knowledge-base`. The Member events and Petts Wood 10K articles also supply the content of `/events` and `/petts-wood-10k` respectively. Other pages remain in code.
 
+Only the Homepage's first heading line is required. Leave the highlighted and last lines blank for a single heading such as "Come for a run"; empty lines are not displayed. Changes to Studio field validation require redeploying the hosted Studio, as well as deploying any accompanying website code changes.
+
 On the Member events page, a paragraph or top-level list item containing only a link appears as a coloured card. Links within other text remain inline.
 
 On Reports to members, keep each meeting heading as a Heading 2 beginning with its four-digit year (for example, `2026 annual general meeting`), with its links underneath. Keep headings for the same year together. The newest year is shown automatically; earlier years appear in expandable sections. Put page-wide text before the first meeting heading.
+
+Where we meet uses the Sanity article with slug `location`. Its directions and meeting information remain editable in Studio. The **Map address** field controls the responsive, lazy-loaded Google Map, without an API key; **Google Maps directions link** controls the directions button and must begin with `https://`. Both fields are required for this article and hidden on other articles. If the meeting location changes, update the map address, directions link and article text together, then Publish. Deploy the updated Studio and website once to enable these fields; subsequent map edits do not require deployment. No other article receives this map layout.
 
 The website needs `NEXT_PUBLIC_SANITY_PROJECT_ID=5ep6tsbr` and `NEXT_PUBLIC_SANITY_DATASET=production` in its `.env.local` and hosting environment. Published content is public and does not require a token. Run `npm run typegen` in the Studio after changing its schema or the site's Sanity queries.
 

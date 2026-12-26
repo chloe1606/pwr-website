@@ -21,6 +21,8 @@ async function HomeContent() {
   const width = Math.max(1, Math.round(dimensions.width * (1 - (crop?.left ?? 0) - (crop?.right ?? 0))));
   const height = Math.max(1, Math.round(dimensions.height * (1 - (crop?.top ?? 0) - (crop?.bottom ?? 0))));
   const photoUrl = imageBuilder.image(home.photo).width(1600).fit("max").auto("format").url();
+  const headingHighlight = home.headingHighlight?.trim();
+  const headingLast = home.headingLast?.trim();
 
   return (
     <>
@@ -28,7 +30,11 @@ async function HomeContent() {
         <div className="wrap">
           <div className="hero-grid">
             <div className="hero-copy">
-              <h1>{home.headingFirst}<br /><em>{home.headingHighlight}</em><br />{home.headingLast}</h1>
+              <h1>
+                {home.headingFirst}
+                {headingHighlight && <><br /><em>{headingHighlight}</em></>}
+                {headingLast && <><br />{headingLast}</>}
+              </h1>
               <p className="hero-intro">{home.introduction}</p>
               <div className="actions"><Link className="button button-dark" href="/join">{home.primaryLinkText}</Link><Link className="text-link" href="/weekly-runs">{home.secondaryLinkText} <span aria-hidden="true">▶</span></Link></div>
             </div>

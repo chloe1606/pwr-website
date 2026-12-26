@@ -23,7 +23,7 @@ export const searchArticlesQuery = defineQuery(`
 
 export const articleQuery = defineQuery(`
   *[_type == "article" && slug.current == $slug][0] {
-    title, summary, body
+    title, summary, body, mapAddress, mapDirectionsUrl
   }
 `)
 

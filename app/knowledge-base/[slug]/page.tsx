@@ -31,6 +31,17 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
 
   if (!article) notFound();
 
+  const mapAddress = article.mapAddress?.trim();
+  const mapDirectionsUrl = article.mapDirectionsUrl?.trim();
+  if (slug === "location") {
+    if (!mapAddress || !mapDirectionsUrl) {
+      throw new Error('The published "Where we meet" article needs a map address and Google Maps directions link.');
+    }
+    if (new URL(mapDirectionsUrl).protocol !== "https:") {
+      throw new Error('The published "Where we meet" directions link must use HTTPS.');
+    }
+  }
+
   return (
     <>
       <section className="page-hero">
@@ -40,8 +51,29 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
           {article.summary && <p>{article.summary}</p>}
         </div>
       </section>
-      <article className={`section wrap knowledge-article${slug === "reports-to-members" ? " reports-archive" : ""}`}>
-        {slug === "reports-to-members" ? <ReportsArchive body={article.body} /> : <PortableText value={article.body} />}
+      <article className={`section wrap knowledge-article${slug === "reports-to-members" ? " reports-archive" : ""}${slug === "location" ? " location-article" : ""}`}>
+        {slug === "location" && mapAddress && mapDirectionsUrl ? (
+          <div className="location-layout">
+            <div className="location-copy"><PortableText value={article.body} /></div>
+            <aside className="location-map" aria-labelledby="location-map-heading">
+              <h2 id="location-map-heading">Find us on the map</h2>
+              <p>The map shows our meeting location. See the directions alongside it for entrance information.</p>
+              <iframe
+                title={`Google Map of ${mapAddress}`}
+                src={`https://www.google.com/maps?q=${encodeURIComponent(mapAddress)}&output=embed`}
+                width="600"
+                height="360"
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+              <a className="button button-dark" href={mapDirectionsUrl}>
+                Get directions in Google Maps <span aria-hidden="true">▶</span>
+              </a>
+              <p className="location-map-note">Map provided by Google. You can also use the directions link if the map does not load.</p>
+            </aside>
+          </div>
+        ) : slug === "reports-to-members" ? <ReportsArchive body={article.body} /> : <PortableText value={article.body} />}
         <Link href="/knowledge-base">← Back to knowledge base</Link>
       </article>
     </>

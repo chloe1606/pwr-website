@@ -29,8 +29,8 @@ export type HomePage = {
   _updatedAt: string;
   _rev: string;
   headingFirst: string;
-  headingHighlight: string;
-  headingLast: string;
+  headingHighlight?: string;
+  headingLast?: string;
   introduction: string;
   primaryLinkText: string;
   secondaryLinkText: string;
@@ -76,6 +76,8 @@ export type Article = {
   title: string;
   slug: Slug;
   summary?: string;
+  mapAddress?: string;
+  mapDirectionsUrl?: string;
   category?: "member-information" | "events-and-races" | "club-information";
   body: Array<{
     children?: Array<{
@@ -261,8 +263,8 @@ export type AllSanitySchemaTypes =
 // Query: *[_id == "homePage" && _type == "homePage"][0] {    headingFirst, headingHighlight, headingLast, introduction,    primaryLinkText, secondaryLinkText,    photo { ..., asset->{_id, metadata {dimensions}} },    cards[] { _key, title, text, linkText, href }  }
 export type HomePageQueryResult = {
   headingFirst: string;
-  headingHighlight: string;
-  headingLast: string;
+  headingHighlight: string | null;
+  headingLast: string | null;
   introduction: string;
   primaryLinkText: string;
   secondaryLinkText: string;
@@ -311,7 +313,7 @@ export type SearchArticlesQueryResult = Array<{
 
 // Source: ../pwr-website/sanity/lib/queries.ts
 // Variable: articleQuery
-// Query: *[_type == "article" && slug.current == $slug][0] {    title, summary, body  }
+// Query: *[_type == "article" && slug.current == $slug][0] {    title, summary, body, mapAddress, mapDirectionsUrl  }
 export type ArticleQueryResult = {
   title: string;
   summary: string | null;
@@ -333,6 +335,8 @@ export type ArticleQueryResult = {
     _type: "block";
     _key: string;
   }>;
+  mapAddress: string | null;
+  mapDirectionsUrl: string | null;
 } | null;
 
 // Source: ../pwr-website/sanity/lib/queries.ts
@@ -367,7 +371,7 @@ declare global {
     '\n  *[_id == "homePage" && _type == "homePage"][0] {\n    headingFirst, headingHighlight, headingLast, introduction,\n    primaryLinkText, secondaryLinkText,\n    photo { ..., asset->{_id, metadata {dimensions}} },\n    cards[] { _key, title, text, linkText, href }\n  }\n': HomePageQueryResult;
     '\n  *[_type == "article" && defined(slug.current)] | order(title asc) {\n    _id, title, summary, "slug": slug.current\n  }\n': ArticlesQueryResult;
     '\n  *[_type == "article" && defined(slug.current)] {\n    _id, title, summary, "slug": slug.current, "bodyText": pt::text(body)\n  }\n': SearchArticlesQueryResult;
-    '\n  *[_type == "article" && slug.current == $slug][0] {\n    title, summary, body\n  }\n': ArticleQueryResult;
+    '\n  *[_type == "article" && slug.current == $slug][0] {\n    title, summary, body, mapAddress, mapDirectionsUrl\n  }\n': ArticleQueryResult;
     '\n  *[_type == "article" && _id == $id][0] {\n    title, summary, body\n  }\n': PageArticleQueryResult;
   }
 }

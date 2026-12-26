@@ -20,7 +20,7 @@ export default function WeeklyRuns() {
           <h3>Meet us at the Rec</h3>
           <p><strong>Tuesday evenings</strong><br />Meet 6:45–6:55pm<br />Run starts at 7pm</p>
           <p>Willett Recreation Ground<br />Crossway, Petts Wood<br />BR5 1PE</p>
-          <p><a href="https://www.pettswoodrunners.org/location.html">Find the meeting point <span aria-hidden="true">▶</span></a></p>
+          <p><Link href="/knowledge-base/location">Find the meeting point <span aria-hidden="true">▶</span></Link></p>
         </aside>
       </section>
       <section className="section wrap training-options">
