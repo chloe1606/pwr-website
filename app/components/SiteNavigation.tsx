@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRef, type KeyboardEvent } from "react";
-import { navigation } from "@/app/navigation";
+import type { NavigationLink, NavigationGroup } from "@/app/navigation";
 import { SearchForm } from "./SearchForm";
 
-export function SiteNavigation() {
+export function SiteNavigation({ navigation }: { navigation: (NavigationLink | NavigationGroup)[] }) {
   const header = useRef<HTMLElement>(null);
 
   function closeMenus() {
@@ -24,17 +24,17 @@ export function SiteNavigation() {
   }
 
   function links(menuName: string) {
-    return navigation.map((item) => "links" in item ? (
-      <details className="nav-group" key={item.label} name={menuName}>
+    return navigation.map((item, index) => "links" in item ? (
+      <details className="nav-group" key={index} name={menuName}>
         <summary>{item.label} <span className="nav-indicator" aria-hidden="true">▼</span></summary>
         <ul className="nav-list">
-          {item.links.map((link) => (
-            <li key={link.href}><Link href={link.href} onClick={closeMenus}>{link.label}</Link></li>
+          {item.links.map((link, linkIndex) => (
+            <li key={linkIndex}><Link href={link.href} onClick={closeMenus}>{link.label}</Link></li>
           ))}
         </ul>
       </details>
     ) : (
-      <Link key={item.href} href={item.href} onClick={closeMenus}>{item.label}</Link>
+      <Link key={index} href={item.href} onClick={closeMenus}>{item.label}</Link>
     ));
   }
 

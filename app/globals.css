@@ -137,6 +137,7 @@ h4 { font-size: 1.15rem; line-height: 1.3; margin-bottom: .75rem; }
 .content-grid a:not(.button) { text-decoration: underline; text-underline-offset: 3px; font-weight: 700; overflow-wrap: anywhere; }
 .content-grid a:not(.button) span[aria-hidden="true"] { margin-left: .25rem; }
 .info-box { background: #e4e9dc; padding: 2rem; align-self: start; }
+.info-box-raised { border: 2px solid var(--ink); box-shadow: 7px 7px 0 var(--ink); }
 .info-box h3 { margin-top: 0; }.info-box p:last-child { margin-bottom: 0; }
 .content-grid .button { margin-top: 1rem; }
 .section.training-options { padding-top: 0; }
@@ -144,8 +145,38 @@ h4 { font-size: 1.15rem; line-height: 1.3; margin-bottom: .75rem; }
 .training-more a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .training-more a span[aria-hidden="true"] { margin-left: .25rem; }
 .knowledge-article { max-width: 800px; line-height: 1.8; }
+.editor-image { margin: 2rem 0; }
+.draft-preview-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 100; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem; padding: .75rem 1rem; background: #293e31; color: #fff; font-size: .8rem; }
+.draft-preview-bar button { padding: .4rem .75rem; border: 1px solid currentColor; cursor: pointer; }
+body:has(.draft-preview-bar) .footer-bottom { padding-bottom: 7rem; }
+.editor-image img { display: block; width: 100%; height: auto; }
+.editor-image figcaption { margin-top: .5rem; font-size: .85rem; color: var(--muted); }
+.editor-download { margin: 2rem 0; padding: 1.5rem; background: #e4e9dc; border: 1px solid var(--line); overflow-wrap: anywhere; }
+.editor-download small { display: block; }
+.editor-content .card-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.editor-content .feature-card h3 { margin: 0 0 .7rem; }
+.feature-card .editor-image { margin: 0 0 1rem; }
+.event-editor-section > h3 { margin: 3rem 0 1rem; }
+.event-section-introduction { margin-bottom: 1.5rem; color: var(--muted); line-height: 1.8; }
 .knowledge-article h2, .knowledge-article h3, .knowledge-article h4,
 .sanity-link-cards > h2, .sanity-link-cards > h3, .sanity-link-cards > h4 { margin: 3rem 0 1rem; }
+.editor-layout { margin: 3rem 0; min-width: 0; overflow-wrap: anywhere; }
+.knowledge-article .editor-layout > h2, .knowledge-article .editor-layout-copy > h2 { margin: 0 0 1rem; font-size: clamp(1.6rem, 3vw, 2rem); }
+.editor-section:not([data-tone="plain"]), .editor-highlight { padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--line); }
+.editor-section[data-tone="sage"], .editor-highlight[data-kind="information"] { background: #d9e3ce; }
+.editor-section[data-tone="peach"], .editor-highlight[data-kind="reminder"] { background: #e9dccc; }
+.editor-highlight[data-kind="announcement"] { background: #e4e9dc; border-left: 4px solid var(--ink); }
+.editor-text-image { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+.editor-text-image > .editor-image { margin: 0; }
+.editor-text-image[data-image-position="left"] > .editor-image { grid-column: 1; grid-row: 1; }
+.editor-text-image[data-image-position="left"] > .editor-layout-copy { grid-column: 2; grid-row: 1; }
+.editor-layout-copy { min-width: 0; }
+.editor-layout > :last-child, .editor-layout-copy > :last-child { margin-bottom: 0; }
+@media (max-width: 700px) {
+  .editor-text-image { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .editor-text-image[data-image-position="left"] > .editor-image,
+  .editor-text-image[data-image-position="left"] > .editor-layout-copy { grid-column: auto; grid-row: auto; }
+}
 .reports-archive h2 { font-family: inherit; font-size: 1.5rem; line-height: 1.25; letter-spacing: normal; text-transform: none; }
 .reports-year { border-top: 1px solid var(--line); }
 .reports-year:last-of-type { border-bottom: 1px solid var(--line); margin-bottom: 2rem; }
@@ -225,4 +256,12 @@ h1 em,
 h2 em {
   font-family: "Sora", "Helvetica Neue", Arial, sans-serif;
   font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  .page-hero h1 {
+    font-size: clamp(2.2rem, 9vw, 3.5rem);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
 }

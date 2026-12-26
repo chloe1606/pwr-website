@@ -1,12 +1,20 @@
 // @ts-check
 
 /** @typedef {NonNullable<import("../../../sanity.types").ArticleQueryResult>["body"][number]} ArticleBlock */
+/** @typedef {Extract<ArticleBlock, {_type: "block"}>} TextBlock */
 /** @typedef {{ title: string, blocks: ArticleBlock[] }} Section */
 /** @typedef {{ year: number | null, blocks: ArticleBlock[] }} YearGroup */
 
+/** @param {string} title */
+export function displaySectionTitle(title) {
+  return title === title.toUpperCase()
+    ? title.charAt(0) + title.slice(1).toLowerCase()
+    : title.charAt(0).toUpperCase() + title.slice(1);
+}
+
 /** @param {ArticleBlock} block */
 export function blockText(block) {
-  return block.children?.map((child) => child.text ?? "").join("") ?? "";
+  return block._type === "block" ? block.children?.map((child) => child.text ?? "").join("") ?? "" : "";
 }
 
 /** @param {ArticleBlock[]} body */
@@ -14,6 +22,11 @@ export function groupGrandPrix(body) {
   /** @type {Section[]} */
   const sections = [];
   for (const block of body) {
+    if (block._type !== "block") {
+      if (!sections.length) sections.push({ title: "", blocks: [] });
+      sections[sections.length - 1].blocks.push(block);
+      continue;
+    }
     const text = blockText(block).trim();
     if (!text) continue;
     const previous = sections[sections.length - 1];
@@ -34,7 +47,12 @@ export function splitGrandPrixYears(body) {
   /** @type {YearGroup[]} */
   const groups = [];
   for (const block of body) {
-    /** @type {NonNullable<ArticleBlock["children"]>} */
+    if (block._type !== "block") {
+      if (!groups.length) groups.push({ year: null, blocks: [] });
+      groups[groups.length - 1].blocks.push(block);
+      continue;
+    }
+    /** @type {NonNullable<TextBlock["children"]>} */
     let children = [];
     let part = 0;
     const flush = () => {
@@ -64,6 +82,7 @@ export function splitGrandPrixYears(body) {
 
 /** @param {ArticleBlock} block */
 export function parseGrandPrixFixture(block) {
+  if (block._type !== "block") return null;
   const match = blockText(block).match(/^\s*#(\d+)\s*\|\s*([^|]+)\|\s*([^|]+)\|/);
   if (!match) return null;
   let offset = match[0].length;

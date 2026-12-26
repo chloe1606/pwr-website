@@ -4,42 +4,31 @@ import "@fontsource/sora/400.css";
 import "@fontsource/sora/600.css";
 import "@fontsource/sora/700.css";
 import "@fontsource/sora/800.css";
-import { SanityLive, revalidateSanityTags } from "@/sanity/lib/live";
-import { SiteNavigation } from "./components/SiteNavigation";
+import { draftMode } from "next/headers";
+import { PreviewMode } from "./components/PreviewMode";
+import { MainNavigation, FooterNavigation } from "./components/CmsNavigation";
 import { FooterContacts } from "./components/ClubContacts";
 import { Suspense } from "react";
-import { navigation } from "./navigation";
 import "./globals.css";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: { default: "Petts Wood Runners | Find your stride", template: "%s | Petts Wood Runners" },
   description: "A friendly, sociable running club in Petts Wood. Come and find your stride with us.",
   icons: { icon: "/pwr-logo_400x400.png", apple: "/pwr-logo_400x400.png" },
 };
 
-const footerPaths = new Set([
-  "/weekly-runs",
-  "/beginners",
-  "/join",
-  "/events",
-  "/petts-wood-10k",
-  "/explore/member-information",
-  "/about",
-]);
-const footerLinks = [
-  ...navigation.flatMap((item) => "links" in item ? item.links : [item])
-    .filter((link) => footerPaths.has(link.href)),
-  { label: "Knowledge base", href: "/knowledge-base" },
-];
+export async function generateMetadata(): Promise<Metadata> {
+  return { ...metadata, ...((await draftMode()).isEnabled ? { robots: { index: false, follow: false } } : {}) };
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
         <a className="skip-link" href="#main">Skip to content</a>
-        <SiteNavigation />
+        <Suspense fallback={<div className="wrap">Loading navigation…</div>}><MainNavigation /></Suspense>
         <main id="main">{children}</main>
-        <SanityLive includeDrafts={false} action={revalidateSanityTags} />
+        <Suspense fallback={null}><PreviewMode /></Suspense>
         <footer className="footer">
           <div className="wrap footer-grid">
             <div>
@@ -49,7 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav className="footer-nav" aria-label="Footer navigation">
               <p className="footer-heading">Explore</p>
               <div className="footer-links">
-                {footerLinks.map(({href, label}) => <Link key={href} href={href}>{label}</Link>)}
+                <Suspense fallback={<span>Loading links…</span>}><FooterNavigation /></Suspense>
               </div>
             </nav>
             <div className="footer-contact">

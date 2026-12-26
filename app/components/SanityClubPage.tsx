@@ -10,7 +10,7 @@ type PageId = "weeklyRunsPage" | "joiningPage";
 const cardColors = ["sage", "peach", "yellow"];
 
 async function getPage(id: PageId) {
-  const { data } = await sanityFetch({ query: clubInfoPageQuery, params: { id }, perspective: "published", stega: false });
+  const { data } = await sanityFetch({ query: clubInfoPageQuery, params: { id }, stega: false });
   if (!data) throw new Error(`The published Sanity document "${id}" could not be found.`);
   return data;
 }

@@ -1,0 +1,393 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { test } from "node:test";
+import { runInNewContext } from "node:vm";
+import ts from "typescript";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createElement } from "react";
+import { parse, evaluate } from "groq-js";
+import { groupEventBody } from "./components/group-event-body.mjs";
+import { structureCompetition, structureReports } from "./knowledge-base/[slug]/structure-article-content.mjs";
+
+const require = createRequire(import.meta.url);
+const cache = new Map();
+let sectionedPageData = null;
+function load(path) {
+  if (cache.has(path)) return cache.get(path);
+  const exports = {};
+  const compiled = ts.transpileModule(readFileSync(new URL(path, import.meta.url), "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  runInNewContext(compiled, {
+    exports, URL,
+    require: (name) => name === "next/image"
+      ? { default: (props) => createElement("img", { src: props.src, alt: props.alt, width: props.width, height: props.height }) }
+      : name === "sanity" ? { defineType: (value) => value, defineField: (value) => value, defineArrayMember: (value) => value }
+      : name === "./editorContent" && path.includes("studio-pwr-website") ? load("../../studio-pwr-website/schemaTypes/editorContent.ts")
+      : name === "next-sanity" && path.endsWith("queries.ts") ? { defineQuery: (value) => value }
+      : name === "@/sanity/lib/image"
+      ? { urlFor: () => ({ width() { return this; }, auto() { return this; }, url: () => "https://cdn.sanity.io/images/5ep6tsbr/production/test-1400x900.jpg" }) }
+      : name === "@/app/content-links" || name === "./content-links" ? load("./content-links.ts")
+      : name === "@/app/card-colors" ? load("./card-colors.ts")
+      : name === "./EditorContent" || name === "@/app/components/EditorContent" ? load("./components/EditorContent.tsx")
+      : name === "./grand-prix.mjs" ? require("./knowledge-base/[slug]/grand-prix.mjs")
+      : name === "@/sanity/lib/live" ? { sanityFetch: async () => ({ data: sectionedPageData }) }
+      : name === "@/sanity/lib/queries" ? load("../sanity/lib/queries.ts")
+      : name === "./ClubContacts" ? { MembershipContact: () => createElement("a", { href: "mailto:joining@example.com" }, "joining@example.com") }
+      : name === "../pwr-website/app/explore/sections" ? load("./explore/sections.ts")
+      : name === "../pwr-website/app/content-links" ? load("./content-links.ts")
+      : name === "rxjs" && path.includes("studio-pwr-website")
+      ? createRequire(new URL("../../studio-pwr-website/package.json", import.meta.url))(name)
+      : require(name),
+  });
+  cache.set(path, exports);
+  return exports;
+}
+const { resolveContentLink } = load("./content-links.ts");
+const { resolveNavigation } = load("./navigation.ts");
+const { selectSitePage } = load("./pages/[slug]/select-site-page.ts");
+const { EditorContent, ContentImage } = load("./components/EditorContent.tsx");
+const { StructuredEvents } = load("./components/StructuredEvents.tsx");
+const { StructuredCompetition, StructuredReports } = load("./knowledge-base/[slug]/StructuredArticles.tsx");
+const { SectionedPageContent, sectionedPageMetadata } = load("./components/SanitySectionedPage.tsx");
+const { buildNavigationFolders, navigationStructure, navigationStructureQuery } = load("../../studio-pwr-website/navigation-structure.ts");
+const existing = { kind: "existing", existing: "/join" };
+const target = (type, id, slug) => ({ kind: "page", target: { _type: type, _id: id, slug } });
+
+test("Studio folders follow menu labels/order and resolve existing routes, index resources and event children", () => {
+  const page = (_id, slug) => ({ _id, _type: "article", slug });
+  const grandPrix = page("grand-prix", "grand-prix-2026");
+  const calendar = page("calendar", "calendar");
+  const events = {
+    ...page("8ebc0ada-a3cf-4c27-9c00-fa7b28159902", "member-events"),
+    eventCalendar: { title: "Coming up", link: target("article", calendar._id, calendar.slug) },
+    eventSections: [{ _key: "club", heading: "Club races", cards: [
+      { _key: "gp", title: "Grand Prix", link: target("article", grandPrix._id, grandPrix.slug) },
+      { _key: "missing", title: "Unpublished", link: { kind: "page", target: null } },
+      { _key: "self", title: "Events again", link: target("article", "8ebc0ada-a3cf-4c27-9c00-fa7b28159902", "member-events") },
+    ] }],
+  };
+  const data = {
+    navigation: { items: [
+      { _key: "run", label: "Run with us", kind: "group", links: [
+        { _key: "beginners", label: "New to running", link: { kind: "existing", existing: "/beginners" } },
+      ] },
+      { _key: "members", label: "Members", kind: "group", links: [
+        { _key: "events", label: "Member events", link: { kind: "existing", existing: "/events" } },
+        { _key: "records", label: "Records and awards", link: { kind: "existing", existing: "/explore/records-and-awards" } },
+      ] },
+      { _key: "trip", label: "Our next trip", kind: "link", link: target("sitePage", "trip", "summer-trip") },
+      { _key: "hidden", label: "Unpublished", kind: "group", links: [{ label: "Draft", link: { kind: "page", target: null } }] },
+    ] },
+    documents: [events, grandPrix, calendar, page("records", "club-records"), page("unlisted", "other"),
+      { _id: "trip", _type: "sitePage", slug: "summer-trip" }],
+  };
+  const folders = JSON.parse(JSON.stringify(buildNavigationFolders(data)));
+  assert.deepEqual(folders.map(({ title }) => title), ["Run with us", "Members", "Our next trip"]);
+  assert.deepEqual(folders[0].children[0].document, { _id: "beginnersPage", _type: "beginnersPage" });
+  assert.deepEqual(folders[1].children[0].children.map(({ title }) => title), ["Overview", "Calendar", "Club races"]);
+  assert.equal(folders[1].children[0].children[1].document._id, "calendar");
+  const competitions = folders[1].children[0].children[2].children;
+  assert.deepEqual(competitions.map(({ title }) => title), ["Grand Prix", "Events again"]);
+  assert.equal(competitions[0].document._id, "grand-prix");
+  assert.equal(competitions[1].document._id, events._id);
+  assert.deepEqual(folders[1].children[1].children.map(({ title }) => title), ["Club records"]);
+  assert.equal(folders[2].children[0].document._id, "trip");
+  assert.doesNotMatch(JSON.stringify(folders), /unlisted/);
+  data.navigation.items.reverse();
+  data.navigation.items[1].label = "Trips";
+  assert.deepEqual(Array.from(buildNavigationFolders(data), ({ title }) => title), ["Trips", "Members", "Run with us"]);
+  assert.throws(() => buildNavigationFolders({ ...data, navigation: null }), /Publish Website navigation/);
+});
+
+test("Studio uses one published live query, updates folders and keeps recovery settings explicit on failure", async () => {
+  const { Subject, firstValueFrom, of, throwError } = createRequire(new URL("../../studio-pwr-website/package.json", import.meta.url))("rxjs");
+  const builder = () => {
+    const node = {};
+    for (const method of ["id", "title", "items", "child", "schemaType", "documentId", "singleton"]) {
+      node[method] = (value) => { node[`_${method}`] = value; return node; };
+    }
+    return node;
+  };
+  const S = Object.fromEntries(["list", "listItem", "document", "documentTypeList", "documentTypeListItem", "divider"]
+    .map((method) => [method, builder]));
+  const stream = new Subject();
+  let calls = 0;
+  const root = navigationStructure(S, { documentStore: { listenQuery: (query, params, options) => {
+    calls++;
+    assert.equal(query.fetch, navigationStructureQuery);
+    assert.equal(options.perspective, "published");
+    assert.ok(params.pageTypes.includes("sitePage"));
+    return stream;
+  } } });
+  const titles = [];
+  const subscription = root.subscribe((value) => titles.push(value._items.map((item) => item._title)));
+  const items = [{ _key: "home", label: "Home", kind: "link", link: { kind: "existing", existing: "/" } }];
+  stream.next({ navigation: { items }, documents: [] });
+  stream.next({ navigation: null, documents: [] });
+  stream.next({ navigation: { items: [{ ...items[0], label: "Welcome" }] }, documents: [] });
+  subscription.unsubscribe();
+  assert.equal(calls, 1);
+  assert.deepEqual(Array.from(titles[0].filter(Boolean)), ["Home", "All pages", "Website settings"]);
+  assert.deepEqual(Array.from(titles[1]), ["All pages", "Website settings"]);
+  assert.equal(titles[2][0], "Welcome");
+  const recovery = await firstValueFrom(navigationStructure(S, {
+    documentStore: { listenQuery: () => of({ navigation: null, documents: [] }) },
+  }));
+  assert.match(recovery._title, /Menu folders unavailable/);
+  assert.deepEqual(Array.from(recovery._items, (item) => item._title), ["All pages", "Website settings"]);
+  const failedQuery = await firstValueFrom(navigationStructure(S, {
+    documentStore: { listenQuery: () => throwError(() => new Error("Query failed")) },
+  }));
+  assert.match(failedQuery._title, /Menu folders unavailable/);
+});
+
+test("resolves published pages and canonical club routes, hides drafts and rejects invalid links", () => {
+  assert.equal(resolveContentLink(target("sitePage", "page-1", "club-trip")), "/pages/club-trip");
+  assert.equal(resolveContentLink(target("article", "article-1", "calendar")), "/knowledge-base/calendar");
+  assert.equal(resolveContentLink(target("article", "8ebc0ada-a3cf-4c27-9c00-fa7b28159902", "member-events")), "/events");
+  assert.equal(resolveContentLink(target("article", "e539ab0f-1a0f-461c-8f41-ba19d2408c5b", "10k")), "/petts-wood-10k");
+  assert.equal(resolveContentLink(target("joiningPage", "joiningPage")), "/join");
+  assert.equal(resolveContentLink(target("beginnersPage", "beginnersPage")), "/beginners");
+  assert.equal(resolveContentLink(target("aboutPage", "aboutPage")), "/about");
+  assert.equal(resolveContentLink({ kind: "external", url: "https://example.com/race" }), "https://example.com/race");
+  for (const link of [{ kind: "page", target: null }, target("sitePage", "drafts.page", "draft"), target("sitePage", "versions.release.page", "release")]) {
+    assert.equal(resolveContentLink(link), null);
+  }
+  assert.throws(() => resolveContentLink({ kind: "external", url: "javascript:alert(1)" }), /HTTPS/);
+  assert.throws(() => resolveContentLink({ kind: "existing", existing: "//example.com" }), /Unknown/);
+  assert.throws(() => resolveContentLink(target("sitePage", "bad")), /no supported/);
+});
+
+test("menus retain order and labels while hiding unavailable targets and empty groups in both menus and footer", () => {
+  const hidden = { label: "Unpublished", link: { kind: "page", target: null } };
+  const data = {
+    items: [
+      { kind: "link", label: "Join", link: existing },
+      { kind: "group", label: "Members", links: [hidden, { label: "Trip", link: target("sitePage", "trip", "trip") }] },
+      { kind: "group", label: "Empty", links: [hidden] },
+      { kind: "link", ...hidden },
+    ],
+    footerLinks: [hidden, { label: "Join", link: existing }],
+  };
+  assert.deepEqual(JSON.parse(JSON.stringify(resolveNavigation(data))), {
+    navigation: [{ label: "Join", href: "/join" }, { label: "Members", links: [{ label: "Trip", href: "/pages/trip" }] }],
+    footerLinks: [{ label: "Join", href: "/join" }],
+  });
+  assert.throws(() => resolveNavigation(null), /published Website navigation/);
+});
+
+test("old page addresses redirect once to the latest slug, missing pages return not found and collisions fail explicitly", () => {
+  const page = { _id: "page", slug: "new-name" };
+  assert.equal(selectSitePage([page], "old-name").redirect, "/pages/new-name");
+  assert.equal(selectSitePage([page], "new-name").redirect, null);
+  assert.equal(selectSitePage([], "missing"), null);
+  assert.throws(() => selectSitePage([page, { ...page, _id: "other" }], "old-name"), /More than one/);
+});
+
+test("page address validation prevents alias collisions and excludes the document's own draft", async () => {
+  const { sitePage } = load("../../studio-pwr-website/schemaTypes/sitePage.ts");
+  const validate = sitePage.validation({ custom: (fn) => fn });
+  let collisions = 0;
+  let params;
+  const context = { getClient: () => ({ fetch: async (_query, values) => { params = values; return collisions; } }) };
+  const page = { _id: "drafts.page", slug: { current: "new-name" }, previousSlugs: ["old-name"] };
+  assert.equal(await validate(page, context), true);
+  assert.deepEqual(Array.from(params.ids), ["page", "drafts.page"]);
+  assert.deepEqual(Array.from(params.addresses), ["new-name", "old-name"]);
+  collisions = 1;
+  assert.match(await validate(page, context), /already used/);
+  assert.match(await validate({ ...page, previousSlugs: ["new-name"] }, context), /must be different/);
+  assert.match(await validate({ ...page, previousSlugs: ["/pages/old"] }, context), /lowercase words/);
+});
+
+test("renders rich pages with captions, downloads, published cards and closed FAQ answers", () => {
+  const image = { _type: "contentImage", _key: "photo", alt: "Runners in the woods", caption: "A Tuesday run",
+    asset: { _id: "image-test-1400x900-jpg", metadata: { dimensions: { width: 1400, height: 900 } } } };
+  const text = (key, value) => ({ _type: "block", _key: key, style: "normal", children: [{ _type: "span", _key: "s", text: value }], markDefs: [] });
+  const html = renderToStaticMarkup(EditorContent({ body: [
+    text("intro", "Plan a club day out."), image,
+    { _type: "contentDownload", _key: "file", title: "Download the guide", file: { asset: { url: "https://cdn.sanity.io/files/5ep6tsbr/production/guide.pdf", originalFilename: "guide.pdf", size: 2048 } } },
+    { _type: "contentCards", _key: "cards", heading: "Take part", cards: [
+      { _key: "join", title: "Come along", description: "Try a run.", linkText: "Join us", link: existing, image },
+      { _key: "draft", title: "Hidden draft card", link: { kind: "page", target: null } },
+    ] },
+    { _type: "contentFaqs", _key: "faq", heading: "Questions", questions: [{ _key: "q", question: "What should I bring?", answer: [text("answer", "Bring water.")] }] },
+  ] }));
+  for (const value of ["Plan a club day out.", 'alt="Runners in the woods"', "A Tuesday run", "guide.pdf (2 KB)", 'href="/join"', "Bring water.", "<summary>What should I bring?</summary>"]) assert.ok(html.includes(value), value);
+  assert.doesNotMatch(html, /Hidden draft card|<details[^>]* open/);
+  assert.throws(() => ContentImage({ image: { ...image, alt: "" } }), /alternative text/);
+  assert.throws(() => renderToStaticMarkup(EditorContent({ body: [{ _key: "bad", _type: "contentDownload", title: "Missing file" }] })), /missing its file/);
+});
+
+test("structured events use explicit fields and category, while legacy formatted cards remain supported", () => {
+  const card = { _key: "race", title: "Club race", description: "Everyone welcome.", linkText: "See the race", link: existing };
+  const html = renderToStaticMarkup(StructuredEvents({ article: {
+    eventCalendar: { ...card, title: "Calendar", linkText: "View calendar" },
+    eventSections: [{ _key: "s", heading: "A renamed section", category: "external", cards: [card] }],
+  } }));
+  assert.match(html, /A renamed section/);
+  assert.match(html, /background-color:#e9dccc/);
+  assert.match(html, /Everyone welcome/);
+  assert.ok(html.indexOf("Calendar") < html.indexOf("A renamed section"));
+  const legacy = { _key: "legacy", _type: "block", style: "normal", children: [{ text: "Old race", marks: ["l"] }], markDefs: [{ _key: "l", href: "/race" }] };
+  assert.equal(groupEventBody([legacy])[0].cards[0].title, "Old race");
+});
+
+test("renders boxed sections, both image positions and labelled highlights without losing rich text", () => {
+  const body = [{ _type: "block", _key: "text", style: "normal",
+    children: [{ _type: "span", _key: "s", text: "Bring water.", marks: ["strong"] }], markDefs: [] }];
+  const image = { _type: "contentImage", alt: "Club runners", caption: "A club outing",
+    asset: { _id: "photo", metadata: { dimensions: { width: 1200, height: 800 } } } };
+  const html = renderToStaticMarkup(EditorContent({ body: [
+    ...["plain", "sage", "peach"].map((tone) => ({ _type: "contentSection", _key: tone, heading: "Club races", tone, body })),
+    ...["left", "right"].map((imagePosition) => ({ _type: "contentTextImage", _key: imagePosition, heading: "Run with us", imagePosition, image, body })),
+    ...["information", "reminder", "announcement"].map((kind) => ({ _type: "contentHighlight", _key: kind, kind, body })),
+  ] }));
+  for (const tone of ["plain", "sage", "peach"]) assert.match(html, new RegExp(`data-tone="${tone}"`));
+  for (const position of ["left", "right"]) assert.match(html, new RegExp(`data-image-position="${position}"`));
+  for (const label of ["Information", "Reminder", "Announcement"]) assert.ok(html.includes(`>${label}</p>`));
+  assert.match(html, /<strong>Bring water\.<\/strong>/);
+  assert.match(html, /alt="Club runners"/);
+  assert.match(html, /<figcaption>A club outing<\/figcaption>/);
+  assert.ok(html.indexOf("Run with us") < html.indexOf('alt="Club runners"'), "text comes before the image in reading order");
+  assert.throws(() => renderToStaticMarkup(EditorContent({ body: [
+    { _type: "contentTextImage", _key: "broken", body, image: {} },
+  ] })), /alternative text/);
+});
+
+test("page GROQ resolves aliases, image dimensions, downloads and current reference addresses, and search includes FAQ content", async () => {
+  const queries = load("../sanity/lib/queries.ts");
+  const block = { _type: "block", _key: "text", children: [{ _type: "span", text: "Bring water" }], markDefs: [] };
+  const dataset = [
+    { _id: "image", _type: "sanity.imageAsset", metadata: { dimensions: { width: 1200, height: 800 } } },
+    { _id: "file", _type: "sanity.fileAsset", url: "https://cdn.sanity.io/files/5ep6tsbr/production/guide.pdf", size: 1000 },
+    { _id: "destination", _type: "sitePage", title: "Trip", slug: { current: "new-trip" }, body: [block] },
+    { _id: "page", _type: "sitePage", title: "Guide", slug: { current: "guide" }, previousSlugs: ["old-guide"],
+      body: [
+        { _type: "contentImage", _key: "image", alt: "A club run", asset: { _type: "reference", _ref: "image" } },
+        { _type: "contentDownload", _key: "file", title: "Guide", file: { asset: { _type: "reference", _ref: "file" } } },
+        { _type: "contentCards", _key: "cards", cards: [{ _key: "trip", title: "Trip", link: { kind: "page", page: { _type: "reference", _ref: "destination" } } }] },
+        { _type: "contentFaqs", _key: "faq", questions: [{ _key: "q", question: "What should I bring?", answer: [block] }] },
+        { _type: "contentSection", _key: "section", heading: "Club races", tone: "sage", body: [block] },
+        { _type: "contentTextImage", _key: "split", heading: "Run with us", body: [block], imagePosition: "left",
+          image: { alt: "Club outing", caption: "Tuesday", asset: { _type: "reference", _ref: "image" } } },
+        { _type: "contentHighlight", _key: "highlight", kind: "reminder", body: [block] },
+      ] },
+  ];
+  dataset.push({ ...dataset.at(-1), _id: "article", _type: "article", slug: { current: "club-guide" } });
+  const pages = await (await evaluate(parse(queries.sitePageQuery), { dataset, params: { slug: "old-guide" } })).get();
+  assert.equal(selectSitePage(pages, "old-guide").redirect, "/pages/guide");
+  assert.equal(pages[0].body[0].asset.metadata.dimensions.width, 1200);
+  assert.equal(pages[0].body[1].file.asset.size, 1000);
+  assert.equal(resolveContentLink(pages[0].body[2].cards[0].link), "/pages/new-trip");
+  assert.equal(pages[0].body[5].image.asset.metadata.dimensions.height, 800);
+  const search = await (await evaluate(parse(queries.searchSitePagesQuery), { dataset })).get();
+  assert.equal(search.find((page) => page._id === "page").contentText[3].questions[0].answer, "Bring water");
+  for (const query of [queries.articleQuery, queries.pageArticleQuery]) {
+    const article = await (await evaluate(parse(query), { dataset, params: { slug: "club-guide", id: "article" } })).get();
+    assert.equal(article.body[5].image.asset.metadata.dimensions.width, 1200);
+    assert.match(renderToStaticMarkup(EditorContent({ body: article.body })), /data-tone="sage"/);
+  }
+  const articles = await (await evaluate(parse(queries.searchArticlesQuery), { dataset })).get();
+  for (const page of [search.find((page) => page._id === "page"), articles[0]]) {
+    for (const index of [4, 5, 6]) assert.equal(page.contentText[index].text, "Bring water");
+    assert.equal(page.contentText[5].image.caption, "Tuesday");
+  }
+});
+
+test("competition conversion retains fixture links and unmarked archive years without mutating legacy content", () => {
+  const text = (key, value, style = "normal") => ({ _type: "block", _key: key, style,
+    children: [{ _type: "span", _key: `${key}-span`, text: value, marks: [] }], markDefs: [] });
+  const race = text("race", "#1 | 5 June | Chelsfield Green | ");
+  race.children.push({ _type: "span", _key: "report", text: "Results", marks: ["link"] });
+  race.markDefs.push({ _type: "link", _key: "link", href: "https://example.com/results.pdf" });
+  const body = [text("fixtures", "2026 FIXTURES", "h2"), text("header", "| Date | Location |"), race,
+    text("about", "ABOUT", "h2"), text("info", "Everyone is welcome."),
+    text("archive", "PREVIOUS YEARs", "h2"), text("years", " 2025\n\nFirst winner 2024\n\nSecond winner"),
+    text("source", "View the original club page")];
+  const original = JSON.stringify(body);
+  const sections = structureCompetition(body);
+  assert.equal(JSON.stringify(body), original);
+  assert.deepEqual(sections.map((section) => section.kind), ["fixtures", "content", "archive"]);
+  assert.equal(sections[0].fixtures[0].round, 1);
+  assert.equal(sections[0].fixtures[0].date, "5 June");
+  assert.equal(sections[0].fixtures[0].race, "Chelsfield Green");
+  assert.deepEqual(sections[0].fixtures[0].report[0].markDefs, race.markDefs);
+  assert.deepEqual(sections[2].years.map((year) => year.year), [2025, 2024]);
+  sections[0].heading = "Races to try";
+  sections[2].heading = "Past seasons";
+  const html = renderToStaticMarkup(StructuredCompetition({ sections, name: "Yacht Races" }));
+  assert.match(html, /Round 1/);
+  assert.match(html, /Chelsfield Green/);
+  assert.match(html, /href="https:\/\/example.com\/results.pdf"/);
+  assert.match(html, /2025 Yacht Races/);
+  assert.match(html, /First winner/);
+  assert.match(html, /Second winner/);
+  assert.doesNotMatch(html, /<details[^>]* open|Date \| Location/);
+});
+
+test("reports use explicit years and preserve each meeting separately without requiring heading formats", async () => {
+  const text = (key, value, style = "normal") => ({ _type: "block", _key: key, style,
+    children: [{ _type: "span", _key: `${key}-span`, text: value, marks: [] }], markDefs: [] });
+  const body = [text("intro", "Please read the reports."), text("latest", "2026 annual general meeting", "h2"),
+    text("link", "Latest report"), text("old", "2025 committee meeting", "h2"), text("minutes", "Earlier minutes"),
+    text("old-agm", "2025 annual general meeting", "h2"), text("agenda", "Earlier agenda")];
+  const sections = structureReports(body);
+  assert.equal(sections.length, 4);
+  assert.deepEqual(sections.filter((section) => section.year).map((section) => section.year), [2026, 2025, 2025]);
+  sections[1].heading = "Annual meeting";
+  const html = renderToStaticMarkup(StructuredReports({ sections }));
+  assert.match(html, /<h2>Annual meeting<\/h2>/);
+  assert.equal((html.match(/<details/g) || []).length, 1);
+  assert.match(html, /<summary>2025 meetings and reports/);
+  assert.doesNotMatch(html, /<details[^>]* open|<summary>2026/);
+  const queries = load("../sanity/lib/queries.ts");
+  const dataset = [{ _id: "reports", _type: "article", title: "Reports", slug: { current: "reports-to-members" },
+    body: [text("stale", "Stale legacy text")], reportSections: sections }];
+  const search = await (await evaluate(parse(queries.searchArticlesQuery), { dataset })).get();
+  assert.equal(search[0].bodyText, "");
+  assert.deepEqual(search[0].contentText, []);
+  assert.equal(search[0].reportSections[1].text, "Latest report");
+  const article = await (await evaluate(parse(queries.articleQuery), { dataset, params: { slug: "reports-to-members" } })).get();
+  assert.deepEqual(article.reportSections[2].body, sections[2].body);
+});
+
+test("sectioned club pages render separate CMS sections, retain the raised beginners card and use shared contact details", async () => {
+  const body = [{ _type: "block", _key: "p", style: "normal", children: [{ _type: "span", text: "Published section text", marks: [] }], markDefs: [] }];
+  const hero = { eyebrow: "Welcome", headingFirst: "First line", headingHighlight: "Highlighted line", introduction: "Introduction" };
+  const link = { label: "Read more", href: "/join" };
+  const beginners = { _id: "beginnersPage", _type: "beginnersPage", pageTitle: "Beginners", hero,
+    course: { eyebrow: "Course", heading: "Start running", body },
+    preparation: { heading: "Getting ready", body, button: { label: "Ask a coach", href: "mailto:coach@example.com" } },
+    information: { eyebrow: "Good to know", heading: "Free course", body, link } };
+  const html = renderToStaticMarkup(SectionedPageContent({ page: beginners }));
+  assert.match(html, /<h2>Start running<\/h2>/);
+  assert.match(html, /<h3>Getting ready<\/h3>/);
+  assert.match(html, /<aside class="info-box info-box-raised">/);
+  assert.match(html, /href="mailto:coach@example.com"/);
+  const about = { _id: "aboutPage", _type: "aboutPage", pageTitle: "About", hero,
+    story: { eyebrow: "Our story", heading: "Club history", body, button: link },
+    contact: { eyebrow: "Contact", heading: "Say hello", beforeEmail: "Email us", afterEmail: ".", link } };
+  const contactHtml = renderToStaticMarkup(SectionedPageContent({ page: about }));
+  assert.match(contactHtml, /Club history/);
+  assert.match(contactHtml, /Email us <a href="mailto:joining@example.com">joining@example.com<\/a>\./);
+  const queries = load("../sanity/lib/queries.ts");
+  const search = await (await evaluate(parse(queries.searchSectionedClubPagesQuery), { dataset: [beginners, about] })).get();
+  assert.equal(search.length, 2);
+  assert.equal(search.find((page) => page._type === "beginnersPage").preparation.text, "Published section text");
+  assert.equal(search.find((page) => page._type === "aboutPage").story.text, "Published section text");
+  assert.throws(() => renderToStaticMarkup(SectionedPageContent({ page: {
+    ...beginners, preparation: { ...beginners.preparation, button: { label: "Bad link", href: "javascript:alert(1)" } },
+  } })), /published page link/);
+});
+
+test("sectioned-page metadata reports missing or mismatched content instead of reverting to code-maintained copy", async () => {
+  sectionedPageData = null;
+  await assert.rejects(sectionedPageMetadata("beginnersPage"), /could not be found/);
+  sectionedPageData = { _type: "aboutPage", hero: {}, pageTitle: "About" };
+  await assert.rejects(sectionedPageMetadata("beginnersPage"), /could not be found/);
+  sectionedPageData = { _type: "beginnersPage", hero: {}, pageTitle: "New beginners title" };
+  assert.equal((await sectionedPageMetadata("beginnersPage")).title, "New beginners title");
+});

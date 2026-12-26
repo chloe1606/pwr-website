@@ -13,6 +13,12 @@ export function groupEventBody(body) {
   let colorIndex = 0;
 
   for (const block of body) {
+    const last = groups.at(-1);
+    if (block._type !== "block") {
+      if (last?.kind === "text") last.blocks.push(block);
+      else groups.push({ kind: "text", blocks: [block] });
+      continue;
+    }
     const children = block.children ?? [];
     const text = children.map((child) => child.text ?? "").join("").trim();
     if (["h2", "h3", "h4"].includes(block.style ?? "")) {
@@ -28,7 +34,6 @@ export function groupEventBody(body) {
     const title = (structured ? children[0] : child)?.text?.trim();
     const isCard = (block.style === "normal" || !block.style) &&
       (!block.level || block.level === 1) && (children.length === 1 || structured);
-    const last = groups.at(-1);
 
     if (isCard && title && link?.href && child?.text?.trim()) {
       const card = {

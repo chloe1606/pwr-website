@@ -33,3 +33,13 @@ test("leaves unrecognised headings and their following content visible", () => {
   assert.deepEqual(groups[1].blocks, body.slice(1));
   assert.deepEqual(groupReports([]), []);
 });
+
+test("keeps layout blocks alongside the relevant report year", () => {
+  const highlight = { _type: "contentHighlight", _key: "notice", kind: "information", body: [] };
+  const section = { _type: "contentSection", _key: "section", heading: "Meeting notes", tone: "plain", body: [] };
+  const body = [highlight, block("year", "2025 meeting", "h2"), section];
+  const groups = groupReports(body);
+  assert.deepEqual(groups[0].blocks, [highlight]);
+  assert.equal(groups[1].year, 2025);
+  assert.deepEqual(groups.flatMap((group) => group.blocks), body);
+});

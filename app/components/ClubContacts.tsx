@@ -7,7 +7,7 @@ function emailHref(email: string, subject?: string) {
 }
 
 export async function getClubContacts() {
-  const { data } = await sanityFetch({ query: clubContactsQuery, perspective: "published", stega: false });
+  const { data } = await sanityFetch({ query: clubContactsQuery, stega: false });
   if (!data?.membershipEmail || !data.membershipRole || !data.trialEmailSubject) {
     throw new Error("The published Club contacts document is missing its membership contact or trial-run email subject.");
   }

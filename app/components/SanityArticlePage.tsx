@@ -1,13 +1,14 @@
-import { PortableText } from "next-sanity";
 import Link from "next/link";
 import { Suspense } from "react";
 import { cardColor } from "@/app/card-colors";
 import { sanityFetch } from "@/sanity/lib/live";
 import { pageArticleQuery } from "@/sanity/lib/queries";
 import { groupEventBody } from "./group-event-body.mjs";
+import { StructuredEvents } from "./StructuredEvents";
+import { EditorContent } from "./EditorContent";
 
 async function ArticleContent({ id, eyebrow, linkCards }: { id: string; eyebrow: string; linkCards: boolean }) {
-  const { data: article } = await sanityFetch({ query: pageArticleQuery, params: { id }, perspective: "published", stega: false });
+  const { data: article } = await sanityFetch({ query: pageArticleQuery, params: { id }, stega: false });
 
   if (!article) {
     throw new Error(`The published Sanity article "${id}" could not be found.`);
@@ -22,10 +23,10 @@ async function ArticleContent({ id, eyebrow, linkCards }: { id: string; eyebrow:
           {article.summary && <p>{article.summary}</p>}
         </div>
       </section>
-      {linkCards ? (
+      {linkCards && article.eventSections?.length ? <StructuredEvents article={article} /> : linkCards ? (
         <section className="section wrap sanity-link-cards">
           {groupEventBody(article.body).map((group) => group.kind === "text" ? (
-            <div className="knowledge-article" key={group.blocks[0]._key}><PortableText value={group.blocks} /></div>
+            <div className="knowledge-article editor-content" key={group.blocks[0]._key}><EditorContent body={group.blocks} /></div>
           ) : group.kind === "calendar" ? (
             <aside className="event-calendar" aria-labelledby={`${group.card.key}-heading`} key={group.card.key}>
               <div>
@@ -50,7 +51,7 @@ async function ArticleContent({ id, eyebrow, linkCards }: { id: string; eyebrow:
         </section>
       ) : (
         <section className="section wrap content-grid">
-          <div className="knowledge-article"><PortableText value={article.body} /></div>
+          <div className="knowledge-article editor-content"><EditorContent body={article.body} /></div>
         </section>
       )}
     </>

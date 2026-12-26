@@ -10,7 +10,7 @@ const imageBuilder = createImageUrlBuilder(client);
 const cardColors = ["sage", "peach", "yellow"];
 
 async function HomeContent() {
-  const { data: home } = await sanityFetch({ query: homePageQuery, perspective: "published", stega: false });
+  const { data: home } = await sanityFetch({ query: homePageQuery, stega: false });
   const dimensions = home?.photo?.asset?.metadata?.dimensions;
 
   if (!home || !home.photo?.asset || !dimensions || !home.photo.alt || home.cards?.length !== 3) {

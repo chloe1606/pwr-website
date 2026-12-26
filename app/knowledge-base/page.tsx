@@ -8,7 +8,7 @@ import { cardColor } from "@/app/card-colors";
 export const metadata: Metadata = { title: "Knowledge base" };
 
 async function Articles() {
-  const { data: articles } = await sanityFetch({ query: articlesQuery, perspective: "published", stega: false });
+  const { data: articles } = await sanityFetch({ query: articlesQuery, stega: false });
 
   if (articles.length === 0) {
     return <p>There are no articles yet. Check back soon.</p>;

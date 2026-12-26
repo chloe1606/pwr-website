@@ -72,3 +72,15 @@ test("extracts fixture fields while retaining the report link and remaining text
   assert.equal(parseGrandPrixFixture(block("other", "Ordinary paragraph")), null);
   assert.equal(blockText(parseGrandPrixFixture(block("no-report", "#7 | August | Any Parkrun |")).report), "");
 });
+
+test("retains layout blocks within current sections and the correct archived year", () => {
+  const section = { _type: "contentSection", _key: "section", heading: "Club races", tone: "sage", body: [] };
+  const highlight = { _type: "contentHighlight", _key: "highlight", kind: "reminder", body: [] };
+  const current = groupGrandPrix([block("heading", "Fixtures", "h2"), section, highlight]);
+  assert.deepEqual(current[0].blocks, [section, highlight]);
+  const years = splitGrandPrixYears([section, block("year", "2025", "h2"), highlight]);
+  assert.deepEqual(years.map((group) => group.year), [null, 2025]);
+  assert.deepEqual(years[0].blocks, [section]);
+  assert.deepEqual(years[1].blocks, [highlight]);
+  assert.equal(parseGrandPrixFixture(highlight), null);
+});

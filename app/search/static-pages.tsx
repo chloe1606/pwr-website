@@ -1,18 +1,6 @@
-import { isValidElement, type ReactNode } from "react";
-import About from "@/app/about/page";
-import Beginners from "@/app/beginners/page";
 import { sections } from "@/app/explore/sections";
 
-function textContent(node: ReactNode): string {
-  if (typeof node === "string" || typeof node === "number") return String(node);
-  if (Array.isArray(node)) return node.map(textContent).join(" ");
-  if (isValidElement<{ children?: ReactNode }>(node)) return textContent(node.props.children);
-  return "";
-}
-
 export const staticPages = [
-  { title: "About the club", href: "/about", text: textContent(About()) },
-  { title: "New to running", href: "/beginners", text: textContent(Beginners()) },
   { title: "Knowledge base", href: "/knowledge-base", text: "Explore articles and advice from Petts Wood Runners." },
   ...Object.entries(sections).map(([slug, section]) => ({
     title: section.title,

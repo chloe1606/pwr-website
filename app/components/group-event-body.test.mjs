@@ -55,3 +55,11 @@ test("leaves mixed inline content, multiple links and nested lists as Portable T
   assert.equal(groups.length, 1);
   assert.deepEqual(groups[0].blocks, body);
 });
+
+test("keeps layout blocks between legacy event cards in their original order", () => {
+  const highlight = { _type: "contentHighlight", _key: "reminder", kind: "reminder", body: [] };
+  const section = { _type: "contentSection", _key: "section", tone: "sage", body: [] };
+  const groups = groupEventBody([card("before", "Before", "/before"), highlight, section, card("after", "After", "/after")]);
+  assert.deepEqual(groups.map((group) => group.kind), ["cards", "text", "cards"]);
+  assert.deepEqual(groups[1].blocks, [highlight, section]);
+});

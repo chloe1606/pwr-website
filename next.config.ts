@@ -20,8 +20,12 @@ const nextConfig: NextConfig = {
       destination: "/events",
       permanent: true,
     }, {
+      source: "/knowledge-base/member-events",
+      destination: "/events",
+      permanent: true,
+    }, {
       source: "/knowledge-base/events-and-petts-wood-10k",
-      destination: "/knowledge-base/member-events",
+      destination: "/events",
       permanent: true,
     }];
   },

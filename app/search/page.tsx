@@ -3,12 +3,22 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { SearchForm } from "@/app/components/SearchForm";
 import { sanityFetch } from "@/sanity/lib/live";
-import { homePageQuery, searchArticlesQuery, searchClubPagesQuery, clubContactsQuery } from "@/sanity/lib/queries";
+import { homePageQuery, searchArticlesQuery, searchClubPagesQuery, clubContactsQuery, searchSitePagesQuery, searchSectionedClubPagesQuery } from "@/sanity/lib/queries";
 import { staticPages } from "./static-pages";
 
 export const metadata: Metadata = { title: "Search", robots: { index: false } };
 
 type SearchResult = { title: string; href: string; text: string; summary?: string | null };
+type ContentSearchBlock = NonNullable<import("@/sanity.types").SearchSitePagesQueryResult[number]["contentText"]>[number];
+
+function contentSearchText(blocks: ContentSearchBlock[] | null) {
+  return (blocks ?? []).flatMap((block) => [
+    block.title, block.heading, block.alt, block.caption, block.description, block.text,
+    block.image?.alt, block.image?.caption,
+    ...(block.cards ?? []).flatMap((card) => [card.title, card.description, card.linkText]),
+    ...(block.questions ?? []).flatMap((question) => [question.question, question.answer]),
+  ]);
+}
 
 function normalise(value: string) {
   return value.normalize("NFKD").replace(/\p{Diacritic}/gu, "").toLowerCase();
@@ -17,17 +27,37 @@ function normalise(value: string) {
 async function Results({ query }: { query: string }) {
   if (!query) return <p>Enter a word or phrase to search the website.</p>;
 
-  const [{ data: articles }, { data: home }, { data: clubPages }, { data: contacts }] = await Promise.all([
-    sanityFetch({ query: searchArticlesQuery, perspective: "published", stega: false }),
-    sanityFetch({ query: homePageQuery, perspective: "published", stega: false }),
-    sanityFetch({ query: searchClubPagesQuery, perspective: "published", stega: false }),
-    sanityFetch({ query: clubContactsQuery, perspective: "published", stega: false }),
+  const [{ data: articles }, { data: home }, { data: clubPages }, { data: contacts }, { data: sitePages }, { data: sectionedPages }] = await Promise.all([
+    sanityFetch({ query: searchArticlesQuery, stega: false }),
+    sanityFetch({ query: homePageQuery, stega: false }),
+    sanityFetch({ query: searchClubPagesQuery, stega: false }),
+    sanityFetch({ query: clubContactsQuery, stega: false }),
+    sanityFetch({ query: searchSitePagesQuery, stega: false }),
+    sanityFetch({ query: searchSectionedClubPagesQuery, stega: false }),
   ]);
   if (!home) throw new Error("The published Sanity homepage could not be found.");
   if (!contacts || clubPages.length !== 2) throw new Error("The published club pages or Club contacts could not be found for website search.");
+  if (sectionedPages.length !== 2) throw new Error("The published Beginners and About pages could not be found for website search.");
 
   const pages: SearchResult[] = [
     ...staticPages,
+    ...sectionedPages.map((page) => ({
+      title: page._type === "beginnersPage" ? "New to running" : "About the club",
+      href: page._type === "beginnersPage" ? "/beginners" : "/about",
+      summary: page.hero.introduction,
+      text: [page.pageTitle, page.hero.eyebrow, page.hero.headingFirst, page.hero.headingHighlight,
+        page.course?.eyebrow, page.course?.heading, page.course?.text,
+        page.preparation?.heading, page.preparation?.text, page.preparation?.button.label,
+        page.information?.eyebrow, page.information?.heading, page.information?.text, page.information?.link.label,
+        page.story?.eyebrow, page.story?.heading, page.story?.text, page.story?.button.label,
+        page.contact?.eyebrow, page.contact?.heading, page.contact?.beforeEmail,
+        page.contact?.afterEmail, page.contact?.link.label, page._type === "aboutPage" ? contacts.membershipEmail : "",
+      ].join(" "),
+    })),
+    ...sitePages.map((page) => ({
+      title: page.title, href: `/pages/${encodeURIComponent(page.slug)}`, summary: page.introduction,
+      text: [page.bodyText, ...contentSearchText(page.contentText)].join(" "),
+    })),
     ...clubPages.map((page) => ({
       title: page.pageTitle,
       href: page._id === "joiningPage" ? "/join" : "/weekly-runs",
@@ -51,7 +81,17 @@ async function Results({ query }: { query: string }) {
         : article._id === "e539ab0f-1a0f-461c-8f41-ba19d2408c5b" ? "/petts-wood-10k"
         : `/knowledge-base/${encodeURIComponent(article.slug)}`,
       summary: article.summary,
-      text: article.bodyText ?? "",
+      text: [article.bodyText, ...contentSearchText(article.contentText), article.eventCalendar?.title, article.eventCalendar?.description, article.eventCalendar?.linkText,
+        ...(article.competitionSections ?? []).flatMap((section) => [
+          section.heading, section.text, ...contentSearchText(section.contentText),
+          ...(section.fixtures ?? []).flatMap((fixture) => [fixture.round, fixture.date, fixture.race, fixture.reportText]),
+          ...(section.years ?? []).flatMap((year) => [year.year, year.text, ...contentSearchText(year.contentText)]),
+          section.trailingText, ...contentSearchText(section.trailingContent),
+        ]),
+        ...(article.reportSections ?? []).flatMap((section) => [section.heading, section.year, section.text, ...contentSearchText(section.contentText)]),
+        ...(article.eventSections ?? []).flatMap((section) => [
+          section.heading, section.introduction, ...section.cards.flatMap((card) => [card.title, card.description, card.linkText]),
+        ])].join(" "),
     })),
   ];
   const terms = normalise(query).split(/\s+/);

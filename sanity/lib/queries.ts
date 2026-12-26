@@ -1,5 +1,26 @@
 import {defineQuery} from 'next-sanity'
 
+const linkProjection = `{
+  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}
+}`
+const imageProjection = `{..., asset->{_id, metadata {dimensions}}}`
+const cardProjection = `{
+  _key, title, description, linkText, "link": link ${linkProjection}, image ${imageProjection}
+}`
+const bodyProjection = `[] {
+  ...,
+  _type == "contentImage" => ${imageProjection},
+  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},
+  _type == "contentCards" => {cards[] ${cardProjection}},
+  _type == "contentTextImage" => {image ${imageProjection}}
+}`
+const contentTextProjection = `[] {
+  title, heading, alt, caption, description, "text": pt::text(body),
+  image {alt, caption},
+  cards[] {title, description, linkText},
+  questions[] {question, "answer": pt::text(answer)}
+}`
+
 export const homePageQuery = defineQuery(`
   *[_id == "homePage" && _type == "homePage"][0] {
     headingFirst, headingHighlight, headingLast, introduction,
@@ -17,19 +38,59 @@ export const articlesQuery = defineQuery(`
 
 export const searchArticlesQuery = defineQuery(`
   *[_type == "article" && defined(slug.current)] {
-    _id, title, summary, "slug": slug.current, "bodyText": pt::text(body)
+    _id, title, summary, "slug": slug.current,
+    "bodyText": select(count(eventSections) > 0 || count(competitionSections) > 0 || count(reportSections) > 0 => "", pt::text(body)),
+    "contentText": select(count(eventSections) > 0 || count(competitionSections) > 0 || count(reportSections) > 0 => [], body ${contentTextProjection}),
+    competitionSections[] {
+      heading, "text": pt::text(body), "contentText": body ${contentTextProjection},
+      fixtures[] {round, date, race, "reportText": pt::text(report)},
+      years[] {year, "text": pt::text(body), "contentText": body ${contentTextProjection}},
+      "trailingText": pt::text(trailingBody), "trailingContent": trailingBody ${contentTextProjection}
+    },
+    reportSections[] {heading, year, "text": pt::text(body), "contentText": body ${contentTextProjection}},
+    eventCalendar {title, description, linkText},
+    eventSections[] {heading, introduction, cards[] {title, description, linkText}}
   }
 `)
 
 export const articleQuery = defineQuery(`
   *[_type == "article" && slug.current == $slug][0] {
-    title, summary, body, mapAddress, mapDirectionsUrl
+    title, summary, body ${bodyProjection}, mapAddress, mapDirectionsUrl,
+    competitionSections[] {
+      ..., body ${bodyProjection}, fixtures[] {..., report},
+      years[] {..., body ${bodyProjection}}, trailingBody ${bodyProjection}
+    },
+    reportSections[] {..., body ${bodyProjection}}
   }
 `)
 
 export const pageArticleQuery = defineQuery(`
   *[_type == "article" && _id == $id][0] {
-    title, summary, body
+    title, summary, body ${bodyProjection},
+    eventCalendar ${cardProjection},
+    eventSections[] {_key, heading, introduction, category, cards[] ${cardProjection}}
+  }
+`)
+
+export const siteNavigationQuery = defineQuery(`
+  *[_id == "siteNavigation" && _type == "siteNavigation"][0] {
+    items[] {_key, label, kind, "link": link ${linkProjection},
+      links[] {_key, label, "link": link ${linkProjection}}},
+    footerLinks[] {_key, label, "link": link ${linkProjection}}
+  }
+`)
+
+export const sitePageQuery = defineQuery(`
+  *[_type == "sitePage" && (slug.current == $slug || $slug in previousSlugs)] {
+    _id, title, introduction, "slug": slug.current,
+    body ${bodyProjection}
+  }
+`)
+
+export const searchSitePagesQuery = defineQuery(`
+  *[_type == "sitePage" && defined(slug.current)] {
+    _id, title, introduction, "slug": slug.current, "bodyText": pt::text(body),
+    "contentText": body ${contentTextProjection}
   }
 `)
 
@@ -45,6 +106,23 @@ export const clubInfoPageQuery = defineQuery(`
 export const clubContactsQuery = defineQuery(`
   *[_id == "clubContacts" && _type == "clubContacts"][0] {
     membershipRole, membershipEmail, trialEmailSubject, additionalContacts
+  }
+`)
+
+export const sectionedClubPageQuery = defineQuery(`
+  *[_id == $id && _type in ["beginnersPage", "aboutPage"]][0] {
+    _type, pageTitle, hero, course, preparation, information, story, contact
+  }
+`)
+
+export const searchSectionedClubPagesQuery = defineQuery(`
+  *[_id in ["beginnersPage", "aboutPage"] && _type in ["beginnersPage", "aboutPage"]] {
+    _id, _type, pageTitle, hero,
+    course {eyebrow, heading, "text": pt::text(body)},
+    preparation {heading, "text": pt::text(body), button},
+    information {eyebrow, heading, "text": pt::text(body), link},
+    story {eyebrow, heading, "text": pt::text(body), button},
+    contact
   }
 `)
 
