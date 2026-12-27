@@ -59,8 +59,8 @@ h1 { font-size: clamp(4.2rem, 7.4vw, 7.8rem); line-height: .83; margin: 0 0 2rem
 h1 em, h2 em { color: var(--accent); font-style: normal; font-weight: 900; }
 .hero-intro { max-width: 430px; font-size: 1.08rem; line-height: 1.7; color: #40594a; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.8rem; margin-top: 2rem; }
-.text-link, .card-link { font-size: .8rem; font-weight: 800; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: .35rem; }
-.text-link span, .card-link span { margin-left: .25rem; }
+.text-link { font-size: .8rem; font-weight: 800; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: .35rem; }
+.text-link span { margin-left: .25rem; }
 .hero-note { display: flex; align-items: center; gap: 1rem; margin-top: 4rem; font-size: .75rem; line-height: 1.6; color: #52665a; }
 .hero-note strong { color: var(--ink); }
 .note-icon { font-size: 2rem; color: #c65a36; }
@@ -84,19 +84,20 @@ h4 { font-size: 1.15rem; line-height: 1.3; margin-bottom: .75rem; }
 .event-link-cards { margin: 2rem 0; }
 .event-link-cards .feature-card { min-height: 260px; }
 .event-link-cards .feature-card h3 { font-size: 1.6rem; line-height: 1.2; text-transform: none; }
-.event-link-cards .card-link { padding-top: 1rem; }
 .event-calendar { display: flex; justify-content: space-between; align-items: center; gap: 2rem; padding: 1.5rem 2rem; margin-bottom: 3rem; border: 2px solid var(--ink); box-shadow: 7px 7px 0 var(--ink); background: var(--cream); }
 .event-calendar h2 { font-size: 1.5rem; line-height: 1.3; letter-spacing: -.025em; text-transform: none; margin: 0; }
 .event-calendar p { margin: .5rem 0 0; color: var(--muted); line-height: 1.6; }
 .event-calendar .button { flex-shrink: 0; }
 @media (max-width: 700px) { .event-calendar { flex-direction: column; align-items: flex-start; gap: 1rem; padding: 1.25rem; }.event-link-cards .feature-card { min-height: 240px; } }
-.feature-card { min-height: 330px; padding: 2rem; display: flex; flex-direction: column; border: 2px solid var(--ink); box-shadow: 7px 7px 0 var(--ink); }
+.feature-card { position: relative; min-height: 330px; padding: 2rem; display: flex; flex-direction: column; border: 2px solid var(--ink); box-shadow: 7px 7px 0 var(--ink); }
 .sage { background: #d9e3ce; }.peach { background: #e9dccc; }.yellow { background: var(--lime); }
 .card-top { display: flex; justify-content: space-between; gap: 1rem; font-size: .6rem; letter-spacing: .12em; font-weight: 800; }
 .card-symbol { font-family: Georgia, serif; font-size: 4.5rem; line-height: 1; margin: 2.5rem 0 1.5rem; color: #a74d31; }
 .feature-card h3 { font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif; font-size: 1.85rem; line-height: 1; text-transform: uppercase; font-weight: 900; letter-spacing: -.055em; margin-bottom: .7rem; }
 .feature-card p { color: #40594a; line-height: 1.6; font-size: .9rem; max-width: 290px; }
-.card-link { margin-top: auto; align-self: flex-start; }
+.card-link { position: absolute; inset: 0; }
+.feature-card:has(.card-link:hover) { transform: translate(3px, 3px); box-shadow: 4px 4px 0 var(--ink); }
+.feature-card:has(.card-link:focus-visible) { outline: 3px solid var(--accent); outline-offset: 5px; }
 .club-night { background: #315647; color: #f8f6ed; padding: 6rem 0; }
 .club-grid { display: grid; grid-template-columns: 1fr .8fr; gap: 6rem; align-items: center; }
 .light-eyebrow { color: #e4b587; }
@@ -216,6 +217,40 @@ body:has(.draft-preview-bar) .footer-bottom { padding-bottom: 7rem; }
 .knowledge-article ul { list-style: disc; }
 .knowledge-article ol { list-style: decimal; }
 .knowledge-article a { text-decoration: underline; overflow-wrap: anywhere; }
+.recognition-article { max-width: 1050px; }
+.recognition-sections { display: grid; gap: 1.75rem; margin-bottom: 3rem; min-width: 0; }
+.recognition-sections > p { margin: 0; }
+.recognition-card, .recognition-disclosure { min-width: 0; border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+.recognition-card { padding: clamp(1rem, 3vw, 2rem); background: #d9e3ce; overflow-wrap: anywhere; }
+.recognition-card h2, .recognition-card h3, .recognition-sections > section > h2 { margin: 0 0 1rem; font-size: 1.5rem; line-height: 1.3; letter-spacing: normal; }
+.recognition-card > :last-child { margin-bottom: 0; }
+.recognition-card p, .recognition-disclosure-content > p, .award-category-notes p { white-space: pre-line; }
+.recognition-disclosure summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.1rem 1.25rem; cursor: pointer; list-style: none; font-size: 1.1rem; font-weight: 700; background: #e9dccc; }
+.recognition-disclosure summary::-webkit-details-marker { display: none; }
+.recognition-disclosure summary span:last-child { flex: none; font-size: .75rem; }
+.recognition-disclosure[open] > summary span:last-child { transform: rotate(90deg); }
+.recognition-disclosure-content { min-width: 0; padding: 1.25rem; }
+.recognition-disclosure-content > :last-child { margin-bottom: 0; }
+.recognition-table-wrap { max-width: 100%; min-width: 0; overflow-x: auto; margin-bottom: 1rem; }
+.recognition-table-wrap:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.recognition-table { width: 100%; min-width: 42rem; border-collapse: collapse; background: var(--cream); font-size: .9rem; line-height: 1.5; }
+.recognition-table caption { padding: .5rem 0 1rem; text-align: left; font-weight: 700; }
+.recognition-table th, .recognition-table td { padding: .8rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.recognition-table th { background: #e4e9dc; }
+.recognition-table tbody tr:nth-child(even) { background: #fbfaf3; }
+.recognition-table td p { margin: 0; }
+.recognition-table[data-columns="5"] td:nth-child(3), .recognition-table td:last-child { white-space: nowrap; }
+.recognition-table[data-columns="5"] td:nth-child(2) { min-width: 9rem; }
+.award-cards { margin: 1.5rem 5px 2rem 0; }
+.award-cards .recognition-card:nth-child(even) { background: #e9dccc; }
+.award-cards .recognition-card h3 { font-size: 1.25rem; }
+.award-category-notes { margin-top: 1.5rem; }
+.award-timetable { min-width: 0; }
+.award-timetable td:last-child { white-space: normal; }
+@media (max-width: 700px) {
+  .recognition-disclosure summary { padding: 1rem; font-size: 1rem; }
+  .recognition-disclosure-content { padding: 1rem; }
+}
 .knowledge-article.location-article { max-width: none; }
 .location-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; align-items: start; }
 .location-copy { max-width: 38rem; }

@@ -36,7 +36,7 @@ export function SectionedPageContent({ page }: { page: Page }) {
           {page._type === "beginnersPage" ? (
             <>
               <p className="eyebrow">{page.course.eyebrow}</p>
-              <h2>{page.course.heading}</h2>
+              <h2 id="course-information">{page.course.heading}</h2>
               <PortableText value={page.course.body} />
               <h3>{page.preparation.heading}</h3>
               <PortableText value={page.preparation.body} />

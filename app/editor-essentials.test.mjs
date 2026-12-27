@@ -9,6 +9,7 @@ import { createElement } from "react";
 import { parse, evaluate } from "groq-js";
 import { groupEventBody } from "./components/group-event-body.mjs";
 import { structureCompetition, structureReports } from "./knowledge-base/[slug]/structure-article-content.mjs";
+import { awardTimetable, groupClubAwards, groupClubRecords, splitAwardCategories } from "./knowledge-base/[slug]/group-recognition.mjs";
 
 const require = createRequire(import.meta.url);
 const cache = new Map();
@@ -31,7 +32,9 @@ function load(path) {
       : name === "@/app/content-links" || name === "./content-links" ? load("./content-links.ts")
       : name === "@/app/card-colors" ? load("./card-colors.ts")
       : name === "./EditorContent" || name === "@/app/components/EditorContent" ? load("./components/EditorContent.tsx")
+      : name === "./CardLink" || name === "@/app/components/CardLink" ? load("./components/CardLink.tsx")
       : name === "./grand-prix.mjs" ? require("./knowledge-base/[slug]/grand-prix.mjs")
+      : name === "./group-recognition.mjs" ? require("./knowledge-base/[slug]/group-recognition.mjs")
       : name === "@/sanity/lib/live" ? { sanityFetch: async () => ({ data: sectionedPageData }) }
       : name === "@/sanity/lib/queries" ? load("../sanity/lib/queries.ts")
       : name === "./ClubContacts" ? { MembershipContact: () => createElement("a", { href: "mailto:joining@example.com" }, "joining@example.com") }
@@ -50,10 +53,80 @@ const { selectSitePage } = load("./pages/[slug]/select-site-page.ts");
 const { EditorContent, ContentImage } = load("./components/EditorContent.tsx");
 const { StructuredEvents } = load("./components/StructuredEvents.tsx");
 const { StructuredCompetition, StructuredReports } = load("./knowledge-base/[slug]/StructuredArticles.tsx");
+const { ClubRecordsArticle, ClubAwardsArticle } = load("./knowledge-base/[slug]/RecognitionArticle.tsx");
 const { SectionedPageContent, sectionedPageMetadata } = load("./components/SanitySectionedPage.tsx");
 const { buildNavigationFolders, navigationStructure, navigationStructureQuery } = load("../../studio-pwr-website/navigation-structure.ts");
 const existing = { kind: "existing", existing: "/join" };
 const target = (type, id, slug) => ({ kind: "page", target: { _type: type, _id: id, slug } });
+
+test("linked cards have no visible link text while keeping the destination and descriptive accessible name", () => {
+  const html = renderToStaticMarkup(createElement(EditorContent, { body: [{
+    _key: "cards", _type: "contentCards", cards: [{
+      _key: "guide", title: "Training guide", description: "Choose a session.",
+      linkText: "Read the guide", link: target("sitePage", "training", "training"),
+    }],
+  }] }));
+  assert.match(html, /href="\/pages\/training"/);
+  assert.match(html, /aria-label="Read the guide: Training guide"/);
+  assert.match(html, /<a class="card-link"[^>]*><\/a>/);
+  assert.doesNotMatch(html, />Read the guide</);
+});
+test("record tables preserve linked spans, duplicate headers, four-column honours and surrounding content", () => {
+  const block = (_key, text, style = "normal") => ({ _key, _type: "block", style, markDefs: [], children: [{ _key: "text", _type: "span", text, marks: [] }] });
+  const row = { ...block("row", ""), children: [
+    { _key: "first", _type: "span", text: "M Senior | Alex | 04:50 ", marks: [] },
+    { _key: "fastest", _type: "span", text: "#", marks: ["strong"] },
+    { _key: "separator", _type: "span", text: " | ", marks: [] },
+    { _key: "result", _type: "span", text: "Local Mile", marks: ["result"] },
+    { _key: "last", _type: "span", text: " | 01-05-2026", marks: [] },
+  ], markDefs: [{ _key: "result", _type: "link", href: "https://example.com/results" }] };
+  const body = [block("title", "1 mile", "h2"), block("header", "Age Category | Name | Time | Venue / Event | Date"),
+    row, block("duplicate", "Age Category | Name | Time | Venue / Event | Date"),
+    block("second", "F Senior | Jo | 05:10 | Park | 02-05-2026"), block("unknown", "Incomplete | row"),
+    { _key: "image", _type: "contentImage" }, block("honours", "County selection", "h2"),
+    block("honours-header", "Name | Event | Competition | Date"), block("honour", "Sam | 20 mile | Inter Counties | 2026")];
+  const original = structuredClone(body);
+  const groups = groupClubRecords(body);
+  assert.equal(groups[0].parts[0].rows.length, 2);
+  assert.equal(groups[0].parts[0].rows[0].cells.length, 5);
+  assert.ok(groups[0].parts[0].rows[0].cells[2].children.some((child) => child.text === "#" && child.marks.includes("strong")));
+  assert.equal(groups[0].parts[0].rows[0].cells[3].markDefs[0].href, "https://example.com/results");
+  assert.deepEqual(groups[0].parts[1].blocks, body.slice(5, 7));
+  assert.equal(groups[1].parts[0].headers.length, 4);
+  assert.equal(groups[1].parts[0].rows.length, 1);
+  assert.equal(groupClubRecords(body.slice(0, 2))[0].parts[0].headers.length, 5);
+  assert.deepEqual(body, original);
+  const html = renderToStaticMarkup(createElement(ClubRecordsArticle, { body: body.filter((item) => item._type !== "contentImage") }));
+  assert.equal((html.match(/<details[^>]* open=""/g) || []).length, 1);
+  assert.match(html, /scope="col"/);
+  assert.match(html, /href="https:\/\/example.com\/results"/);
+  assert.match(html, /<strong>#<\/strong>/);
+  assert.match(html, /Incomplete \| row/);
+});
+
+test("awards split inline criteria and category cards without losing notes or inventing timetable dates", () => {
+  const block = (_key, text, style = "normal") => ({ _key, _type: "block", style, markDefs: [], children: [{ _key: "text", _type: "span", text, marks: [] }] });
+  const body = [block("process", "Process", "h3"), block("intro", "Members vote on the awards."),
+    block("categories", "Categories", "h3"),
+    block("list", "The annual awards are:\n1. Female Runner of the Year\n2. Male Runner of the Year\n3. Most Improved Female Runner of the Year\n4. Most Improved Male Runner of the Year\n5. Overall Contribution to the Club of the Year\nNote: a special award is optional.\nCriteria and eligibility"),
+    block("criteria", "First-claim members only.\nRunner(s) of the Year\nRecognise performance.\nMost Improved Runner(s) of the Year\nRecognise improvement.\nOverall Contribution to the Club\nRecognise volunteering.\nProcess\nIn April of each year, the Committee will approach the membership. The deadline for nominations will be the 15th April. Winners will be announced at the Club AGM in May.")];
+  const original = structuredClone(body);
+  const groups = groupClubAwards(body);
+  assert.deepEqual(groups.map((group) => group.title), ["Process", "Categories", "Criteria and eligibility", "Runner(s) of the Year", "Most Improved Runner(s) of the Year", "Overall Contribution to the Club", "Process"]);
+  const categories = splitAwardCategories(groups[1].blocks);
+  assert.equal(categories.cards.length, 5);
+  assert.match(categories.after.map((item) => item.children.map((child) => child.text).join("")).join(""), /special award is optional/);
+  assert.deepEqual(awardTimetable(body).map((item) => item.when), ["April", "15th April", "May"]);
+  assert.deepEqual(awardTimetable([block("changed", "In July of each year, the Committee will approach the membership. The deadline for nominations will be the 20th July. Winners will be announced at the Club AGM in August.")]).map((item) => item.when), ["July", "20th July", "August"]);
+  assert.deepEqual(awardTimetable([block("unknown", "Dates will be announced later.")]), []);
+  assert.deepEqual(body, original);
+  const html = renderToStaticMarkup(createElement(ClubAwardsArticle, { body }));
+  assert.match(html, /card-grid award-cards/);
+  assert.equal((html.match(/<details/g) || []).length, 4);
+  assert.match(html, /special award is optional/);
+  assert.match(html, /<table[^>]*award-timetable/);
+  assert.match(html, /15th April/);
+});
 
 test("Studio folders follow menu labels/order and resolve existing routes, index resources and event children", () => {
   const page = (_id, slug) => ({ _id, _type: "article", slug });
@@ -363,7 +436,7 @@ test("sectioned club pages render separate CMS sections, retain the raised begin
     preparation: { heading: "Getting ready", body, button: { label: "Ask a coach", href: "mailto:coach@example.com" } },
     information: { eyebrow: "Good to know", heading: "Free course", body, link } };
   const html = renderToStaticMarkup(SectionedPageContent({ page: beginners }));
-  assert.match(html, /<h2>Start running<\/h2>/);
+  assert.match(html, /<h2 id="course-information">Start running<\/h2>/);
   assert.match(html, /<h3>Getting ready<\/h3>/);
   assert.match(html, /<aside class="info-box info-box-raised">/);
   assert.match(html, /href="mailto:coach@example.com"/);

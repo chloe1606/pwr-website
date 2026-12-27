@@ -1,10 +1,10 @@
 import Image from "next/image";
-import Link from "next/link";
 import { PortableText, type PortableTextComponents } from "next-sanity";
 import type { SitePageQueryResult, PageArticleQueryResult } from "@/sanity.types";
 import { urlFor } from "@/sanity/lib/image";
 import { resolveContentLink } from "@/app/content-links";
 import { cardColor } from "@/app/card-colors";
+import { CardLink } from "./CardLink";
 
 type Body = SitePageQueryResult[number]["body"];
 type ImageContent = Extract<Body[number], { _type: "contentImage" }>;
@@ -45,7 +45,7 @@ export function EditorCards({ cards, tone }: { cards: EditorCard[]; tone?: "club
           {card.image && <ContentImage image={card.image} />}
           <h3>{card.title}</h3>
           <p>{card.description}</p>
-          <Link className="card-link" href={href}>{card.linkText} <span aria-hidden="true">▶</span></Link>
+          <CardLink href={href} title={card.title} label={card.linkText} />
         </article>
       ))}
     </div>

@@ -6,6 +6,7 @@ import { pageArticleQuery } from "@/sanity/lib/queries";
 import { groupEventBody } from "./group-event-body.mjs";
 import { StructuredEvents } from "./StructuredEvents";
 import { EditorContent } from "./EditorContent";
+import { CardLink } from "./CardLink";
 
 async function ArticleContent({ id, eyebrow, linkCards }: { id: string; eyebrow: string; linkCards: boolean }) {
   const { data: article } = await sanityFetch({ query: pageArticleQuery, params: { id }, stega: false });
@@ -43,7 +44,7 @@ async function ArticleContent({ id, eyebrow, linkCards }: { id: string; eyebrow:
                 <article className="feature-card" style={{ backgroundColor: card.tone === "club" ? "#d9e3ce" : card.tone === "external" ? "#e9dccc" : cardColor(card.colorIndex) }} key={card.key}>
                   <h3>{card.title}</h3>
                   {card.description && <p>{card.description}</p>}
-                  <Link className="card-link" href={card.href}>{card.linkText} <span aria-hidden="true">▶</span></Link>
+                  <CardLink href={card.href} title={card.title} label={card.linkText} />
                 </article>
               ))}
             </div>

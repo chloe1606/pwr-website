@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { sanityFetch } from "@/sanity/lib/live";
 import { articlesQuery } from "@/sanity/lib/queries";
 import { cardColor } from "@/app/card-colors";
+import { CardLink } from "@/app/components/CardLink";
 
 export const metadata: Metadata = { title: "Knowledge base" };
 
@@ -17,12 +17,10 @@ async function Articles() {
   return (
     <div className="card-grid">
       {articles.map((article, index) => (
-        <article className="feature-card" style={{ backgroundColor: cardColor(index) }} key={article._id}>
+        <article className="feature-card" style={{ backgroundColor: cardColor(index % 6) }} key={article._id}>
           <h3>{article.title}</h3>
           {article.summary && <p>{article.summary}</p>}
-          <Link className="card-link" href={`/knowledge-base/${encodeURIComponent(article.slug)}`}>
-            Read article <span aria-hidden="true">▶</span>
-          </Link>
+          <CardLink href={`/knowledge-base/${encodeURIComponent(article.slug)}`} title={article.title} label="Read" />
         </article>
       ))}
     </div>

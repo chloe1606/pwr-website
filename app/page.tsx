@@ -5,6 +5,7 @@ import { createImageUrlBuilder } from "@sanity/image-url";
 import { client } from "@/sanity/lib/client";
 import { sanityFetch } from "@/sanity/lib/live";
 import { homePageQuery } from "@/sanity/lib/queries";
+import { CardLink } from "@/app/components/CardLink";
 
 const imageBuilder = createImageUrlBuilder(client);
 const cardColors = ["sage", "peach", "yellow"];
@@ -44,7 +45,7 @@ async function HomeContent() {
       </section>
 
       <section className="section wrap">
-        <div className="card-grid">{home.cards.map((card, index) => <article className={`feature-card ${cardColors[index]}`} key={card._key}><h3>{card.title}</h3><p>{card.text}</p><Link className="card-link" href={card.href}>{card.linkText} <span aria-hidden="true">▶</span></Link></article>)}</div>
+        <div className="card-grid">{home.cards.map((card, index) => <article className={`feature-card ${cardColors[index]}`} key={card._key}><h3>{card.title}</h3><p>{card.text}</p><CardLink href={card.href} title={card.title} label={card.linkText} /></article>)}</div>
       </section>
     </>
   );

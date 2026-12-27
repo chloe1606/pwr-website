@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { cardColor } from "@/app/card-colors";
 import { sections } from "../sections";
+import { CardLink } from "@/app/components/CardLink";
 
 export function generateStaticParams() {
   return Object.keys(sections).map((section) => ({ section }));
@@ -28,7 +28,7 @@ async function Section({ params }: { params: Promise<{ section: string }> }) {
             <article className="feature-card" style={{ backgroundColor: cardColor(index) }} key={link.href}>
               <h3>{link.title}</h3>
               {"description" in link && <p>{link.description}</p>}
-              <Link className="card-link" href={link.href}>Read more <span aria-hidden="true">▶</span></Link>
+              <CardLink href={link.href} title={link.title} />
             </article>
           ))}
         </div>
