@@ -1,11 +1,34 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { sanityFetch } from "@/sanity/lib/live";
-import { articlesQuery } from "@/sanity/lib/queries";
+import { articlesQuery, knowledgeBasePageQuery } from "@/sanity/lib/queries";
 import { cardColor } from "@/app/card-colors";
 import { CardLink } from "@/app/components/CardLink";
+import { pageMetadata } from "@/app/page-metadata";
 
-export const metadata: Metadata = { title: "Knowledge base" };
+async function getPage() {
+  const { data } = await sanityFetch({ query: knowledgeBasePageQuery, stega: false });
+  if (!data) throw new Error("The published Knowledge base heading could not be found.");
+  return data;
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPage();
+  return pageMetadata({ title: "Knowledge base", seo: page.seo, fallback: page.introduction });
+}
+
+async function Heading() {
+  const page = await getPage();
+  return (
+    <section className="page-hero">
+      <div className="wrap">
+        <p className="eyebrow">{page.eyebrow}</p>
+        <h1>{page.headingFirst}{page.headingHighlight && <><br /><em>{page.headingHighlight}</em></>}</h1>
+        <p>{page.introduction}</p>
+      </div>
+    </section>
+  );
+}
 
 async function Articles() {
   const { data: articles } = await sanityFetch({ query: articlesQuery, stega: false });
@@ -30,13 +53,7 @@ async function Articles() {
 export default function KnowledgeBase() {
   return (
     <>
-      <section className="page-hero">
-        <div className="wrap">
-          <p className="eyebrow">KNOWLEDGE BASE</p>
-          <h1>Helpful information<br /><em>for runners.</em></h1>
-          <p>Explore articles and advice from Petts Wood Runners.</p>
-        </div>
-      </section>
+      <Suspense fallback={<p className="section wrap">Loading page…</p>}><Heading /></Suspense>
       <section className="section wrap">
         <Suspense fallback={<p>Loading articles…</p>}>
           <Articles />

@@ -1,40 +1,66 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import type { SectionPageQueryResult } from "@/sanity.types";
 import { cardColor } from "@/app/card-colors";
-import { sections } from "../sections";
+import { resolveContentLink } from "@/app/content-links";
 import { CardLink } from "@/app/components/CardLink";
+import { pageMetadata } from "@/app/page-metadata";
+import { sanityFetch } from "@/sanity/lib/live";
+import { sectionPageQuery } from "@/sanity/lib/queries";
+import { sectionPages } from "../section-pages";
 
 export function generateStaticParams() {
-  return Object.keys(sections).map((section) => ({ section }));
+  return sectionPages.map(({ slug }) => ({ section: slug }));
 }
 
-async function Section({ params }: { params: Promise<{ section: string }> }) {
+async function getSection(params: Promise<{ section: string }>) {
   const { section } = await params;
-  const page = Object.entries(sections).find(([key]) => key === section)?.[1];
-  if (!page) notFound();
+  const id = sectionPages.find(({ slug }) => slug === section)?.id;
+  if (!id) return null;
+  const { data } = await sanityFetch({ query: sectionPageQuery, params: { id }, stega: false });
+  if (!data) throw new Error(`The published section page "${id}" could not be found.`);
+  return data;
+}
 
+export async function generateMetadata({ params }: { params: Promise<{ section: string }> }): Promise<Metadata> {
+  const page = await getSection(params);
+  return page ? pageMetadata({ title: page.title, seo: page.seo, fallback: page.introduction }) : {};
+}
+
+function SectionContent({ page }: { page: NonNullable<SectionPageQueryResult> }) {
+  const cards = page.cards.flatMap((card) => {
+    const href = resolveContentLink(card.link);
+    return href ? [{ ...card, href }] : [];
+  });
   return (
     <>
       <section className="page-hero">
         <div className="wrap">
           <p className="eyebrow">PETTS WOOD RUNNERS</p>
           <h1>{page.title}</h1>
-          <p>{page.intro}</p>
+          <p>{page.introduction}</p>
         </div>
       </section>
       <section className="section wrap">
         <div className="card-grid">
-          {page.links.map((link, index) => (
-            <article className="feature-card" style={{ backgroundColor: cardColor(index) }} key={link.href}>
-              <h3>{link.title}</h3>
-              {"description" in link && <p>{link.description}</p>}
-              <CardLink href={link.href} title={link.title} />
+          {cards.map((card, index) => (
+            <article className="feature-card" style={{ backgroundColor: cardColor(index) }} key={card._key}>
+              <h3>{card.title}</h3>
+              {card.description && <p>{card.description}</p>}
+              <CardLink href={card.href} title={card.title} />
             </article>
           ))}
         </div>
       </section>
     </>
   );
+}
+
+async function Section({ params }: { params: Promise<{ section: string }> }) {
+  const page = await getSection(params);
+  if (!page) notFound();
+  return <SectionContent page={page} />;
 }
 
 export default function ExploreSection({ params }: { params: Promise<{ section: string }> }) {

@@ -4,6 +4,7 @@ import { PortableText } from "next-sanity";
 import { Suspense } from "react";
 import { sanityFetch } from "@/sanity/lib/live";
 import { clubInfoPageQuery } from "@/sanity/lib/queries";
+import { pageMetadata } from "@/app/page-metadata";
 import { getClubContacts, MembershipContact } from "./ClubContacts";
 
 type PageId = "weeklyRunsPage" | "joiningPage";
@@ -21,7 +22,8 @@ function pageLink(href: string) {
 }
 
 export async function clubPageMetadata(id: PageId): Promise<Metadata> {
-  return { title: (await getPage(id)).pageTitle };
+  const page = await getPage(id);
+  return pageMetadata({ title: page.pageTitle, seo: page.seo, fallback: page.introduction });
 }
 
 async function Content({ id }: { id: PageId }) {

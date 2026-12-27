@@ -3,6 +3,7 @@ import { PortableText, type PortableTextComponents } from "next-sanity";
 import type { SitePageQueryResult, PageArticleQueryResult } from "@/sanity.types";
 import { urlFor } from "@/sanity/lib/image";
 import { resolveContentLink } from "@/app/content-links";
+import { calendarEmbedUrl, mapEmbedUrl, mapSearchUrl, videoEmbedUrl } from "@/app/embed-links";
 import { cardColor } from "@/app/card-colors";
 import { CardLink } from "./CardLink";
 
@@ -14,6 +15,9 @@ type FaqContent = Extract<Body[number], { _type: "contentFaqs" }>;
 type SectionContent = Extract<Body[number], { _type: "contentSection" }>;
 type TextImageContent = Extract<Body[number], { _type: "contentTextImage" }>;
 type HighlightContent = Extract<Body[number], { _type: "contentHighlight" }>;
+type MapContent = Extract<Body[number], { _type: "contentMap" }>;
+type VideoContent = Extract<Body[number], { _type: "contentVideo" }>;
+type CalendarContent = Extract<Body[number], { _type: "contentCalendar" }>;
 export type EditorCard = NonNullable<NonNullable<PageArticleQueryResult>["eventSections"]>[number]["cards"][number];
 
 export function ContentImage({ image }: { image: Omit<ImageContent, "_key"> }) {
@@ -52,6 +56,18 @@ export function EditorCards({ cards, tone }: { cards: EditorCard[]; tone?: "club
   );
 }
 
+function Embed({ kind, title, src, children }: { kind: "map" | "video" | "calendar"; title: string; src: string | null; children?: React.ReactNode }) {
+  if (!src || !title?.trim()) throw new Error(`A published ${kind} needs a title and a recognised address.`);
+  return (
+    <section className="editor-layout editor-embed" data-kind={kind}>
+      <h2>{title}</h2>
+      <iframe title={title} src={src} loading="lazy" referrerPolicy="strict-origin-when-cross-origin"
+        allow={kind === "video" ? "encrypted-media; picture-in-picture; fullscreen" : undefined} allowFullScreen />
+      {children}
+    </section>
+  );
+}
+
 const components: PortableTextComponents = {
   types: {
     contentSection: ({ value }: { value: SectionContent }) => (
@@ -76,6 +92,13 @@ const components: PortableTextComponents = {
         <PortableText value={value.body} />
       </aside>
     ),
+    contentMap: ({ value }: { value: MapContent }) => (
+      <Embed kind="map" title={value.title} src={value.address?.trim() ? mapEmbedUrl(value.address.trim()) : null}>
+        <p>{value.address} – <a href={mapSearchUrl(value.address)}>get directions in Google Maps</a></p>
+      </Embed>
+    ),
+    contentVideo: ({ value }: { value: VideoContent }) => <Embed kind="video" title={value.title} src={videoEmbedUrl(value.url)} />,
+    contentCalendar: ({ value }: { value: CalendarContent }) => <Embed kind="calendar" title={value.title} src={calendarEmbedUrl(value.calendar, value.view)} />,
     contentImage: ({ value }: { value: ImageContent }) => <ContentImage image={value} />,
     contentDownload: ({ value }: { value: DownloadContent }) => {
       if (!value.file?.asset?.url) throw new Error("A published download is missing its file.");

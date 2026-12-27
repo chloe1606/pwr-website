@@ -3,8 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { SearchForm } from "@/app/components/SearchForm";
 import { sanityFetch } from "@/sanity/lib/live";
-import { homePageQuery, searchArticlesQuery, searchClubPagesQuery, clubContactsQuery, searchSitePagesQuery, searchSectionedClubPagesQuery } from "@/sanity/lib/queries";
-import { staticPages } from "./static-pages";
+import { homePageQuery, searchArticlesQuery, searchClubPagesQuery, clubContactsQuery, searchSitePagesQuery, searchSectionedClubPagesQuery, searchSectionPagesQuery, knowledgeBasePageQuery } from "@/sanity/lib/queries";
+import { sectionPages, sectionPagePath } from "@/app/explore/section-pages";
 
 export const metadata: Metadata = { title: "Search", robots: { index: false } };
 
@@ -13,7 +13,7 @@ type ContentSearchBlock = NonNullable<import("@/sanity.types").SearchSitePagesQu
 
 function contentSearchText(blocks: ContentSearchBlock[] | null) {
   return (blocks ?? []).flatMap((block) => [
-    block.title, block.heading, block.alt, block.caption, block.description, block.text,
+    block.title, block.heading, block.alt, block.caption, block.description, block.address, block.text,
     block.image?.alt, block.image?.caption,
     ...(block.cards ?? []).flatMap((card) => [card.title, card.description, card.linkText]),
     ...(block.questions ?? []).flatMap((question) => [question.question, question.answer]),
@@ -27,20 +27,31 @@ function normalise(value: string) {
 async function Results({ query }: { query: string }) {
   if (!query) return <p>Enter a word or phrase to search the website.</p>;
 
-  const [{ data: articles }, { data: home }, { data: clubPages }, { data: contacts }, { data: sitePages }, { data: sectionedPages }] = await Promise.all([
+  const [{ data: articles }, { data: home }, { data: clubPages }, { data: contacts }, { data: sitePages }, { data: sectionedPages }, { data: indexPages }, { data: knowledgeBase }] = await Promise.all([
     sanityFetch({ query: searchArticlesQuery, stega: false }),
     sanityFetch({ query: homePageQuery, stega: false }),
     sanityFetch({ query: searchClubPagesQuery, stega: false }),
     sanityFetch({ query: clubContactsQuery, stega: false }),
     sanityFetch({ query: searchSitePagesQuery, stega: false }),
     sanityFetch({ query: searchSectionedClubPagesQuery, stega: false }),
+    sanityFetch({ query: searchSectionPagesQuery, stega: false }),
+    sanityFetch({ query: knowledgeBasePageQuery, stega: false }),
   ]);
   if (!home) throw new Error("The published Sanity homepage could not be found.");
   if (!contacts || clubPages.length !== 2) throw new Error("The published club pages or Club contacts could not be found for website search.");
   if (sectionedPages.length !== 2) throw new Error("The published Beginners and About pages could not be found for website search.");
 
+  if (indexPages.length !== sectionPages.length || !knowledgeBase) throw new Error("The published section pages or Knowledge base heading could not be found for website search.");
+
   const pages: SearchResult[] = [
-    ...staticPages,
+    {
+      title: "Knowledge base", href: "/knowledge-base", summary: knowledgeBase.introduction,
+      text: [knowledgeBase.eyebrow, knowledgeBase.headingFirst, knowledgeBase.headingHighlight].join(" "),
+    },
+    ...indexPages.flatMap((page) => {
+      const href = sectionPagePath(page._id);
+      return href ? [{ title: page.title, href, summary: page.introduction, text: page.cards.flatMap((card) => [card.title, card.description]).join(" ") }] : [];
+    }),
     ...sectionedPages.map((page) => ({
       title: page._type === "beginnersPage" ? "New to running" : "About the club",
       href: page._type === "beginnersPage" ? "/beginners" : "/about",

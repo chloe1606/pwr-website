@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import type { SectionedClubPageQueryResult } from "@/sanity.types";
 import { sanityFetch } from "@/sanity/lib/live";
 import { sectionedClubPageQuery } from "@/sanity/lib/queries";
+import { pageMetadata } from "@/app/page-metadata";
 import { MembershipContact } from "./ClubContacts";
 
 type PageId = "beginnersPage" | "aboutPage";
@@ -24,7 +25,8 @@ async function getPage(id: PageId) {
 }
 
 export async function sectionedPageMetadata(id: PageId): Promise<Metadata> {
-  return { title: (await getPage(id)).pageTitle };
+  const page = await getPage(id);
+  return pageMetadata({ title: page.pageTitle, seo: page.seo, fallback: page.hero.introduction });
 }
 
 export function SectionedPageContent({ page }: { page: Page }) {
@@ -52,7 +54,7 @@ export function SectionedPageContent({ page }: { page: Page }) {
           )}
         </div>
         {page._type === "beginnersPage" ? (
-          <aside className="info-box info-box-raised">
+          <aside className="info-box">
             <p className="eyebrow">{page.information.eyebrow}</p>
             <h3>{page.information.heading}</h3>
             <PortableText value={page.information.body} />

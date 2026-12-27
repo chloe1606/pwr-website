@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { cardColor } from "@/app/card-colors";
+import { pageMetadata } from "@/app/page-metadata";
 import { sanityFetch } from "@/sanity/lib/live";
 import { pageArticleQuery } from "@/sanity/lib/queries";
 import { groupEventBody } from "./group-event-body.mjs";
@@ -8,12 +10,19 @@ import { StructuredEvents } from "./StructuredEvents";
 import { EditorContent } from "./EditorContent";
 import { CardLink } from "./CardLink";
 
-async function ArticleContent({ id, eyebrow, linkCards }: { id: string; eyebrow: string; linkCards: boolean }) {
-  const { data: article } = await sanityFetch({ query: pageArticleQuery, params: { id }, stega: false });
+async function getArticle(id: string) {
+  const { data } = await sanityFetch({ query: pageArticleQuery, params: { id }, stega: false });
+  if (!data) throw new Error(`The published Sanity article "${id}" could not be found.`);
+  return data;
+}
 
-  if (!article) {
-    throw new Error(`The published Sanity article "${id}" could not be found.`);
-  }
+export async function articlePageMetadata(id: string): Promise<Metadata> {
+  const article = await getArticle(id);
+  return pageMetadata({ title: article.title, seo: article.seo, fallback: article.summary });
+}
+
+async function ArticleContent({ id, eyebrow, linkCards }: { id: string; eyebrow: string; linkCards: boolean }) {
+  const article = await getArticle(id);
 
   return (
     <>

@@ -21,14 +21,14 @@ function load(path) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
   }).outputText;
   runInNewContext(compiled, {
-    exports, URL,
+    exports, URL, URLSearchParams,
     require: (name) => name === "next/image"
       ? { default: (props) => createElement("img", { src: props.src, alt: props.alt, width: props.width, height: props.height }) }
       : name === "sanity" ? { defineType: (value) => value, defineField: (value) => value, defineArrayMember: (value) => value }
       : name === "./editorContent" && path.includes("studio-pwr-website") ? load("../../studio-pwr-website/schemaTypes/editorContent.ts")
       : name === "next-sanity" && path.endsWith("queries.ts") ? { defineQuery: (value) => value }
       : name === "@/sanity/lib/image"
-      ? { urlFor: () => ({ width() { return this; }, auto() { return this; }, url: () => "https://cdn.sanity.io/images/5ep6tsbr/production/test-1400x900.jpg" }) }
+      ? { urlFor: () => ({ width() { return this; }, height() { return this; }, fit() { return this; }, auto() { return this; }, url: () => "https://cdn.sanity.io/images/5ep6tsbr/production/test-1400x900.jpg" }) }
       : name === "@/app/content-links" || name === "./content-links" ? load("./content-links.ts")
       : name === "@/app/card-colors" ? load("./card-colors.ts")
       : name === "./EditorContent" || name === "@/app/components/EditorContent" ? load("./components/EditorContent.tsx")
@@ -37,8 +37,12 @@ function load(path) {
       : name === "./group-recognition.mjs" ? require("./knowledge-base/[slug]/group-recognition.mjs")
       : name === "@/sanity/lib/live" ? { sanityFetch: async () => ({ data: sectionedPageData }) }
       : name === "@/sanity/lib/queries" ? load("../sanity/lib/queries.ts")
-      : name === "./ClubContacts" ? { MembershipContact: () => createElement("a", { href: "mailto:joining@example.com" }, "joining@example.com") }
-      : name === "../pwr-website/app/explore/sections" ? load("./explore/sections.ts")
+      : name === "./ClubContacts" ? { FooterContacts: () => null, MembershipContact: () => createElement("a", { href: "mailto:joining@example.com" }, "joining@example.com") }
+      : name === "./seo" && path.includes("studio-pwr-website") ? load("../../studio-pwr-website/schemaTypes/seo.ts")
+      : name.endsWith("explore/section-pages") ? load("./explore/section-pages.ts")
+      : name.endsWith("app/embed-links") ? load("./embed-links.ts")
+      : name === "@/app/page-metadata" ? load("./page-metadata.ts")
+      : name === "./CmsNavigation" ? { FooterNavigation: () => null }
       : name === "../pwr-website/app/content-links" ? load("./content-links.ts")
       : name === "rxjs" && path.includes("studio-pwr-website")
       ? createRequire(new URL("../../studio-pwr-website/package.json", import.meta.url))(name)
@@ -56,6 +60,9 @@ const { StructuredCompetition, StructuredReports } = load("./knowledge-base/[slu
 const { ClubRecordsArticle, ClubAwardsArticle } = load("./knowledge-base/[slug]/RecognitionArticle.tsx");
 const { SectionedPageContent, sectionedPageMetadata } = load("./components/SanitySectionedPage.tsx");
 const { buildNavigationFolders, navigationStructure, navigationStructureQuery } = load("../../studio-pwr-website/navigation-structure.ts");
+const { videoEmbedUrl, calendarEmbedUrl } = load("./embed-links.ts");
+const { pageMetadata } = load("./page-metadata.ts");
+const { FooterContent } = load("./components/SiteFooter.tsx");
 const existing = { kind: "existing", existing: "/join" };
 const target = (type, id, slug) => ({ kind: "page", target: { _type: type, _id: id, slug } });
 
@@ -154,6 +161,11 @@ test("Studio folders follow menu labels/order and resolve existing routes, index
       { _key: "hidden", label: "Unpublished", kind: "group", links: [{ label: "Draft", link: { kind: "page", target: null } }] },
     ] },
     documents: [events, grandPrix, calendar, page("records", "club-records"), page("unlisted", "other"),
+      { _id: "sectionPage-records-and-awards", _type: "sectionPage", cards: [
+        { _key: "records", title: "Our records", link: target("article", "records", "club-records") },
+        { _key: "draft", title: "Unpublished", link: { kind: "page", target: null } },
+        { _key: "library", title: "Library", link: { kind: "existing", existing: "/knowledge-base" } },
+      ] },
       { _id: "trip", _type: "sitePage", slug: "summer-trip" }],
   };
   const folders = JSON.parse(JSON.stringify(buildNavigationFolders(data)));
@@ -165,7 +177,11 @@ test("Studio folders follow menu labels/order and resolve existing routes, index
   assert.deepEqual(competitions.map(({ title }) => title), ["Grand Prix", "Events again"]);
   assert.equal(competitions[0].document._id, "grand-prix");
   assert.equal(competitions[1].document._id, events._id);
-  assert.deepEqual(folders[1].children[1].children.map(({ title }) => title), ["Club records"]);
+  const records = folders[1].children[1].children;
+  assert.deepEqual(records.map(({ title }) => title), ["Overview", "Our records", "Library"]);
+  assert.equal(records[0].document._id, "sectionPage-records-and-awards");
+  assert.equal(records[2].children[0].document._id, "knowledgeBasePage");
+  assert.equal(records[2].children[1].articleList, true);
   assert.equal(folders[2].children[0].document._id, "trip");
   assert.doesNotMatch(JSON.stringify(folders), /unlisted/);
   data.navigation.items.reverse();
@@ -427,7 +443,7 @@ test("reports use explicit years and preserve each meeting separately without re
   assert.deepEqual(article.reportSections[2].body, sections[2].body);
 });
 
-test("sectioned club pages render separate CMS sections, retain the raised beginners card and use shared contact details", async () => {
+test("sectioned club pages render separate CMS sections, retain the beginners information card and use shared contact details", async () => {
   const body = [{ _type: "block", _key: "p", style: "normal", children: [{ _type: "span", text: "Published section text", marks: [] }], markDefs: [] }];
   const hero = { eyebrow: "Welcome", headingFirst: "First line", headingHighlight: "Highlighted line", introduction: "Introduction" };
   const link = { label: "Read more", href: "/join" };
@@ -438,7 +454,7 @@ test("sectioned club pages render separate CMS sections, retain the raised begin
   const html = renderToStaticMarkup(SectionedPageContent({ page: beginners }));
   assert.match(html, /<h2 id="course-information">Start running<\/h2>/);
   assert.match(html, /<h3>Getting ready<\/h3>/);
-  assert.match(html, /<aside class="info-box info-box-raised">/);
+  assert.match(html, /<aside class="info-box">/);
   assert.match(html, /href="mailto:coach@example.com"/);
   const about = { _id: "aboutPage", _type: "aboutPage", pageTitle: "About", hero,
     story: { eyebrow: "Our story", heading: "Club history", body, button: link },
@@ -463,4 +479,66 @@ test("sectioned-page metadata reports missing or mismatched content instead of r
   await assert.rejects(sectionedPageMetadata("beginnersPage"), /could not be found/);
   sectionedPageData = { _type: "beginnersPage", hero: {}, pageTitle: "New beginners title" };
   assert.equal((await sectionedPageMetadata("beginnersPage")).title, "New beginners title");
+});
+
+test("page links reach the fixed section pages but reject unknown ones", () => {
+  assert.equal(resolveContentLink(target("sectionPage", "sectionPage-club-documents")), "/explore/club-documents");
+  assert.equal(resolveContentLink(target("knowledgeBasePage", "knowledgeBasePage")), "/knowledge-base");
+  assert.throws(() => resolveContentLink(target("sectionPage", "sectionPage-unknown")), /no supported website address/);
+});
+
+test("video and calendar links embed only recognised providers", () => {
+  const youtube = "https://www.youtube-nocookie.com/embed/sKz7Jgdu7c4";
+  for (const url of ["https://www.youtube.com/watch?v=sKz7Jgdu7c4&t=10s", "https://youtu.be/sKz7Jgdu7c4?si=x", "https://m.youtube.com/shorts/sKz7Jgdu7c4", youtube]) {
+    assert.equal(videoEmbedUrl(url), youtube);
+  }
+  assert.equal(videoEmbedUrl("https://vimeo.com/123456/abc123"), "https://player.vimeo.com/video/123456?dnt=1&h=abc123");
+  for (const url of ["http://youtu.be/sKz7Jgdu7c4", "https://youtube.com.evil.test/watch?v=sKz7Jgdu7c4", "https://www.youtube.com/@club", "javascript:alert(1)", "", null]) {
+    assert.equal(videoEmbedUrl(url), null);
+  }
+  const id = "pwr.onlinecontent@gmail.com";
+  const encoded = encodeURIComponent(id);
+  for (const value of [id, `https://calendar.google.com/calendar/ical/${encoded}/public/basic.ics`, `https://calendar.google.com/calendar/embed?src=${encoded}`]) {
+    const url = new URL(calendarEmbedUrl(value, "schedule"));
+    assert.equal(url.origin, "https://calendar.google.com");
+    assert.equal(url.searchParams.get("src"), id);
+    assert.equal(url.searchParams.get("mode"), "AGENDA");
+  }
+  for (const value of ["https://evil.test/calendar/embed?src=a@b.com", "https://calendar.google.com/calendar/ical/%zz/public/basic.ics", "not a calendar"]) {
+    assert.equal(calendarEmbedUrl(value), null);
+  }
+});
+
+test("maps, videos and calendars render titled frames and refuse unrecognised links", () => {
+  const html = renderToStaticMarkup(createElement(EditorContent, { body: [
+    { _key: "map", _type: "contentMap", title: "Start line", address: "Crossway, BR5 1PE" },
+    { _key: "video", _type: "contentVideo", title: "Highlights", url: "https://youtu.be/sKz7Jgdu7c4" },
+    { _key: "cal", _type: "contentCalendar", title: "Club calendar", calendar: "pwr.onlinecontent@gmail.com", view: "month" },
+  ] }));
+  assert.match(html, /<iframe title="Start line" src="https:\/\/www\.google\.com\/maps\?q=Crossway%2C%20BR5%201PE&amp;output=embed"/);
+  assert.match(html, /<iframe title="Highlights" src="https:\/\/www\.youtube-nocookie\.com\/embed\/sKz7Jgdu7c4"/);
+  assert.match(html, /<iframe title="Club calendar"[^>]*mode=MONTH/);
+  assert.throws(() => renderToStaticMarkup(createElement(EditorContent, { body: [
+    { _key: "bad", _type: "contentVideo", title: "Bad", url: "https://example.com/video" },
+  ] })), /recognised address/);
+});
+
+test("page descriptions prefer the custom text, fall back to the introduction and add a sharing image", () => {
+  const image = { asset: { _id: "image-x" } };
+  const custom = pageMetadata({ title: "Safety", seo: { description: " Run safely. ", image }, fallback: "Introduction" });
+  assert.equal(custom.description, "Run safely.");
+  assert.equal(custom.openGraph.description, "Run safely.");
+  assert.equal(custom.openGraph.images.length, 1);
+  assert.equal(custom.twitter.card, "summary_large_image");
+  assert.equal(pageMetadata({ title: "Safety", seo: null, fallback: "Two\nlines" }).description, "Two lines");
+  assert.ok(!("description" in pageMetadata({ title: "Safety", seo: null })), "the site-wide description must still apply");
+});
+
+test("footer wording, meeting place and map link come from Sanity and reject unsafe links", () => {
+  const footer = { slogan: "Run together.", meetingPlace: "The Rec", meetingArea: "Petts Wood", mapUrl: "https://maps.app.goo.gl/abc", closingLine: null };
+  const html = renderToStaticMarkup(createElement(FooterContent, { footer }));
+  assert.match(html, /Run together\./);
+  assert.match(html, /href="https:\/\/maps\.app\.goo\.gl\/abc" aria-label="Find The Rec on Google Maps"/);
+  assert.throws(() => renderToStaticMarkup(createElement(FooterContent, { footer: { ...footer, mapUrl: "javascript:alert(1)" } })), /HTTPS/);
+  assert.throws(() => renderToStaticMarkup(createElement(FooterContent, { footer: null })), /could not be found/);
 });

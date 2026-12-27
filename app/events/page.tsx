@@ -1,8 +1,11 @@
-import type { Metadata } from "next";
-import { SanityArticlePage } from "@/app/components/SanityArticlePage";
+import { SanityArticlePage, articlePageMetadata } from "@/app/components/SanityArticlePage";
 
-export const metadata: Metadata = { title: "Member events" };
+const id = "8ebc0ada-a3cf-4c27-9c00-fa7b28159902";
+
+export function generateMetadata() {
+  return articlePageMetadata(id);
+}
 
 export default function Events() {
-  return <SanityArticlePage id="8ebc0ada-a3cf-4c27-9c00-fa7b28159902" eyebrow="FOR CLUB MEMBERS" linkCards />;
+  return <SanityArticlePage id={id} eyebrow="FOR CLUB MEMBERS" linkCards />;
 }

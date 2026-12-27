@@ -1,3 +1,6 @@
+import type { Metadata } from "next";
+import { mapEmbedUrl } from "@/app/embed-links";
+import { pageMetadata } from "@/app/page-metadata";
 import { EditorContent } from "@/app/components/EditorContent";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -28,9 +31,18 @@ function ReportsArchive({ body }: { body: NonNullable<ArticleQueryResult>["body"
   });
 }
 
+async function getArticle(slug: string) {
+  return (await sanityFetch({ query: articleQuery, params: { slug }, stega: false })).data;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const article = await getArticle((await params).slug);
+  return article ? pageMetadata({ title: article.title, seo: article.seo, fallback: article.summary }) : {};
+}
+
 async function Article({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { data: article } = await sanityFetch({ query: articleQuery, params: { slug }, stega: false });
+  const article = await getArticle(slug);
 
   if (!article) notFound();
 
@@ -56,7 +68,7 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
           {article.summary && <p>{article.summary}</p>}
         </div>
       </section>
-      <article className={`section wrap knowledge-article editor-content${slug === "reports-to-members" ? " reports-archive" : ""}${slug === "location" ? " location-article" : ""}${isCompetition ? " grand-prix-article" : ""}${slug === "club-records" || slug === "club-awards" ? " recognition-article" : ""}`}>
+      <article className={`section wrap knowledge-article editor-content${slug === "reports-to-members" ? " reports-archive" : ""}${slug === "location" ? " location-article" : ""}${isCompetition ? " grand-prix-article" : ""}${slug === "committee" ? " committee-article" : ""}${slug === "club-records" || slug === "club-awards" ? " recognition-article" : ""}`}>
         {slug === "location" && mapAddress && mapDirectionsUrl ? (
           <div className="location-layout">
             <div className="location-copy"><EditorContent body={article.body} /></div>
@@ -65,7 +77,7 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
               <p>The map shows our meeting location. See the directions alongside it for entrance information.</p>
               <iframe
                 title={`Google Map of ${mapAddress}`}
-                src={`https://www.google.com/maps?q=${encodeURIComponent(mapAddress)}&output=embed`}
+                src={mapEmbedUrl(mapAddress)}
                 width="600"
                 height="360"
                 loading="lazy"

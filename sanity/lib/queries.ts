@@ -14,8 +14,9 @@ const bodyProjection = `[] {
   _type == "contentCards" => {cards[] ${cardProjection}},
   _type == "contentTextImage" => {image ${imageProjection}}
 }`
+const seoProjection = `seo {description, image ${imageProjection}}`
 const contentTextProjection = `[] {
-  title, heading, alt, caption, description, "text": pt::text(body),
+  title, heading, alt, caption, description, address, "text": pt::text(body),
   image {alt, caption},
   cards[] {title, description, linkText},
   questions[] {question, "answer": pt::text(answer)}
@@ -24,7 +25,9 @@ const contentTextProjection = `[] {
 export const homePageQuery = defineQuery(`
   *[_id == "homePage" && _type == "homePage"][0] {
     headingFirst, headingHighlight, headingLast, introduction,
-    primaryLinkText, secondaryLinkText,
+    primaryLinkText, "primaryLink": primaryLink ${linkProjection},
+    secondaryLinkText, "secondaryLink": secondaryLink ${linkProjection},
+    ${seoProjection},
     photo { ..., asset->{_id, metadata {dimensions}} },
     cards[] { _key, title, text, linkText, href }
   }
@@ -55,7 +58,7 @@ export const searchArticlesQuery = defineQuery(`
 
 export const articleQuery = defineQuery(`
   *[_type == "article" && slug.current == $slug][0] {
-    title, summary, body ${bodyProjection}, mapAddress, mapDirectionsUrl,
+    title, summary, ${seoProjection}, body ${bodyProjection}, mapAddress, mapDirectionsUrl,
     competitionSections[] {
       ..., body ${bodyProjection}, fixtures[] {..., report},
       years[] {..., body ${bodyProjection}}, trailingBody ${bodyProjection}
@@ -66,7 +69,7 @@ export const articleQuery = defineQuery(`
 
 export const pageArticleQuery = defineQuery(`
   *[_type == "article" && _id == $id][0] {
-    title, summary, body ${bodyProjection},
+    title, summary, ${seoProjection}, body ${bodyProjection},
     eventCalendar ${cardProjection},
     eventSections[] {_key, heading, introduction, category, cards[] ${cardProjection}}
   }
@@ -82,7 +85,7 @@ export const siteNavigationQuery = defineQuery(`
 
 export const sitePageQuery = defineQuery(`
   *[_type == "sitePage" && (slug.current == $slug || $slug in previousSlugs)] {
-    _id, title, introduction, "slug": slug.current,
+    _id, title, introduction, "slug": slug.current, ${seoProjection},
     body ${bodyProjection}
   }
 `)
@@ -99,7 +102,7 @@ export const clubInfoPageQuery = defineQuery(`
     pageTitle, eyebrow, headingFirst, headingHighlight, introduction,
     mainEyebrow, mainHeading, mainBody, primaryLink, secondaryBody,
     asideEyebrow, asideHeading, asideBody,
-    cardsEyebrow, cardsHeading, cardsIntroduction, cards, moreLink
+    cardsEyebrow, cardsHeading, cardsIntroduction, cards, moreLink, ${seoProjection}
   }
 `)
 
@@ -111,7 +114,7 @@ export const clubContactsQuery = defineQuery(`
 
 export const sectionedClubPageQuery = defineQuery(`
   *[_id == $id && _type in ["beginnersPage", "aboutPage"]][0] {
-    _type, pageTitle, hero, course, preparation, information, story, contact
+    _type, pageTitle, hero, course, preparation, information, story, contact, ${seoProjection}
   }
 `)
 
@@ -134,5 +137,28 @@ export const searchClubPagesQuery = defineQuery(`
     "asideText": pt::text(asideBody),
     headingFirst, headingHighlight, mainHeading, asideHeading,
     cardsHeading, cardsIntroduction, cards, primaryLink, moreLink
+  }
+`)
+
+export const sectionPageQuery = defineQuery(`
+  *[_id == $id && _type == "sectionPage"][0] {
+    title, introduction, ${seoProjection},
+    cards[] {_key, title, description, "link": link ${linkProjection}}
+  }
+`)
+
+export const searchSectionPagesQuery = defineQuery(`
+  *[_type == "sectionPage"] {_id, title, introduction, cards[] {title, description}}
+`)
+
+export const knowledgeBasePageQuery = defineQuery(`
+  *[_id == "knowledgeBasePage" && _type == "knowledgeBasePage"][0] {
+    eyebrow, headingFirst, headingHighlight, introduction, ${seoProjection}
+  }
+`)
+
+export const siteFooterQuery = defineQuery(`
+  *[_id == "siteFooter" && _type == "siteFooter"][0] {
+    slogan, meetingPlace, meetingArea, mapUrl, closingLine
   }
 `)

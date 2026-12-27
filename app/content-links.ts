@@ -1,7 +1,8 @@
-const existingPaths = new Set([
+import { sectionPages, sectionPagePath } from "./explore/section-pages";
+
+const existingPaths = new Set<string>([
   "/", "/weekly-runs", "/beginners", "/join", "/petts-wood-10k", "/events", "/about",
-  "/knowledge-base", "/explore/member-information", "/explore/kit-and-perks",
-  "/explore/safety-and-guidance", "/explore/records-and-awards", "/explore/club-documents",
+  "/knowledge-base", ...sectionPages.map(({ slug }) => `/explore/${slug}`),
 ]);
 
 export type ContentLink = {
@@ -32,6 +33,11 @@ export function resolveContentLink(link: ContentLink | null | undefined): string
   if (target._type === "joiningPage") return "/join";
   if (target._type === "beginnersPage") return "/beginners";
   if (target._type === "aboutPage") return "/about";
+  if (target._type === "knowledgeBasePage") return "/knowledge-base";
+  if (target._type === "sectionPage") {
+    const path = sectionPagePath(target._id);
+    if (path) return path;
+  }
   if (target._type === "article") {
     if (target._id === "8ebc0ada-a3cf-4c27-9c00-fa7b28159902") return "/events";
     if (target._id === "e539ab0f-1a0f-461c-8f41-ba19d2408c5b") return "/petts-wood-10k";
