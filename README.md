@@ -73,7 +73,7 @@ The repeatable conversion is `scripts/structure-articles.mjs`. Run it through th
 
 Where we meet uses the Sanity article with slug `location`. Its directions and meeting information remain editable in Studio. The **Map address** field controls the responsive, lazy-loaded Google Map, without an API key; **Google Maps directions link** controls the directions button and must begin with `https://`. Both fields are required for this article and hidden on other articles. If the meeting location changes, update the map address, directions link and article text together, then Publish. Deploy the updated Studio and website once to enable these fields; subsequent map edits do not require deployment. No other article receives this map layout.
 
-The website needs `NEXT_PUBLIC_SANITY_PROJECT_ID=5ep6tsbr` and `NEXT_PUBLIC_SANITY_DATASET=production` in its `.env.local` and hosting environment. Published content is public and does not require a token. Run `npm run typegen` in the Studio after changing its schema or the site's Sanity queries.
+The website uses Sanity project `5ep6tsbr` and dataset `production` by default (`sanity/env.ts`). Set `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` only to use different ones. Published content is public and does not require a token. Run `npm run typegen` in the Studio after changing its schema or the site's Sanity queries.
 
 ### Site details, page layouts and club records
 
@@ -137,7 +137,7 @@ The site uses standard Next.js tagged-fetch caching through Sanity's `defineLive
 
 `SanityLive` listens for published changes in open browsers. Its server action validates the incoming tags with `parseTags` and expires matching fetch-cache entries immediately with `revalidateTag(tag, { expire: 0 })` before refreshing. The default stale-while-revalidate action regenerated the homepage from old fetch data in local Workers testing. Published content edits do not normally require deployment; deploying this caching change does. Live events are not a server-side webhook: without a connected browser, there is no guaranteed refresh interval. The local preview can render published content without a CORS entry, but Sanity's browser-side live updates require an allowed origin.
 
-For Cloudflare Workers Builds, set the root to this repository's root, the build command to `npm run build:cloudflare`, and the deploy command to `npx opennextjs-cloudflare deploy`. Add `NEXT_PUBLIC_SANITY_PROJECT_ID=5ep6tsbr` and `NEXT_PUBLIC_SANITY_DATASET=production` under **Build variables and secrets**; runtime values are supplied by `wrangler.jsonc`. Select a supported Node.js version in the build settings.
+For Cloudflare Workers Builds, set the root to this repository's root, the build command to `npm run build:cloudflare`, and the deploy command to `npx opennextjs-cloudflare deploy`. No build variables are needed for published content. Select a supported Node.js version in the build settings.
 
 Alternatively, `npm run deploy` builds and deploys from a logged-in terminal. Neither the cache bucket nor the deployed Worker is created by installing dependencies.
 
