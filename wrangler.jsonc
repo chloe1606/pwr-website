@@ -44,5 +44,35 @@
   "vars": {
     "NEXT_PUBLIC_SANITY_PROJECT_ID": "5ep6tsbr",
     "NEXT_PUBLIC_SANITY_DATASET": "production"
+  },
+  // Used by "wrangler preview" for branches other than main. Cached files are kept separate by build ID,
+  // and each preview gets its own Durable Objects. WORKER_SELF_REFERENCE is left out because it would
+  // call the live site instead of the preview.
+  "previews": {
+    "vars": {
+      "NEXT_PUBLIC_SANITY_PROJECT_ID": "5ep6tsbr",
+      "NEXT_PUBLIC_SANITY_DATASET": "production"
+    },
+    "r2_buckets": [
+      {
+        "binding": "NEXT_INC_CACHE_R2_BUCKET",
+        "bucket_name": "pettswoodrunners-cache"
+      }
+    ],
+    "durable_objects": {
+      "bindings": [
+        {
+          "name": "NEXT_CACHE_DO_QUEUE",
+          "class_name": "DOQueueHandler"
+        },
+        {
+          "name": "NEXT_TAG_CACHE_DO_SHARDED",
+          "class_name": "DOShardedTagCache"
+        }
+      ]
+    },
+    "images": {
+      "binding": "IMAGES"
+    }
   }
 }
