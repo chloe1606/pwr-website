@@ -1,8 +1,10 @@
-import type { Metadata } from "next";
-import { SanityArticlePage } from "@/app/components/SanityArticlePage";
+import { TEN_K_ARTICLE_ID } from "@/app/content-links";
+import { SanityArticlePage, articlePageMetadata } from "@/app/components/SanityArticlePage";
 
-export const metadata: Metadata = { title: "Petts Wood 10K" };
+export function generateMetadata() {
+  return articlePageMetadata(TEN_K_ARTICLE_ID);
+}
 
 export default function PettsWood10K() {
-  return <SanityArticlePage id="e539ab0f-1a0f-461c-8f41-ba19d2408c5b" eyebrow="A LOCAL FAVOURITE" />;
+  return <SanityArticlePage id={TEN_K_ARTICLE_ID} />;
 }

@@ -1,45 +1,28 @@
+import type { SiteNavigationQueryResult } from "@/sanity.types";
+import { resolveContentLink, type ContentLink } from "./content-links";
+
 export type NavigationLink = { label: string; href: string };
 export type NavigationGroup = { label: string; links: NavigationLink[] };
 
-export const navigation: (NavigationLink | NavigationGroup)[] = [
-  { label: "Home", href: "/" },
-  {
-    label: "Run with us",
-    links: [
-      { label: "Weekly runs", href: "/weekly-runs" },
-      { label: "New to running", href: "/beginners" },
-      { label: "Where we meet", href: "/knowledge-base/location" },
-      { label: "Join the club", href: "/join" },
-    ],
-  },
-  {
-    label: "Club events",
-    links: [
-      { label: "Member events", href: "/events" },
-      { label: "Events calendar", href: "/knowledge-base/calendar" },
-      { label: "Club races and challenges", href: "/explore/club-races" },
-      { label: "Leagues", href: "/explore/leagues" },
-      { label: "Ballot place criteria", href: "/knowledge-base/ballot-place-criteria" },
-    ],
-  },
-  { label: "Petts Wood 10K", href: "/petts-wood-10k" },
-  {
-    label: "Members",
-    links: [
-      { label: "Member information", href: "/explore/member-information" },
-      { label: "Club kit and perks", href: "/explore/kit-and-perks" },
-      { label: "Safety and leaders’ guidance", href: "/explore/safety-and-guidance" },
-      { label: "Records and awards", href: "/explore/records-and-awards" },
-    ],
-  },
-  {
-    label: "About",
-    links: [
-      { label: "About the club", href: "/about" },
-      { label: "Committee and contacts", href: "/knowledge-base/committee" },
-      { label: "Member stories", href: "/knowledge-base/member-spotlight" },
-      { label: "Charity", href: "/knowledge-base/2026-charity" },
-      { label: "Club documents", href: "/explore/club-documents" },
-    ],
-  },
-];
+export function resolveNavigation(data: SiteNavigationQueryResult) {
+  if (!data) throw new Error("The published Website navigation document could not be found.");
+  function resolve(item: { label: string; link: ContentLink | null }): NavigationLink | null {
+    if (!item.label?.trim()) throw new Error("A published navigation label is missing.");
+    const href = resolveContentLink(item.link);
+    return href ? { label: item.label, href } : null;
+  }
+  const navigation: (NavigationLink | NavigationGroup)[] = [];
+  for (const item of data.items) {
+    if (item.kind === "group") {
+      if (!item.label?.trim()) throw new Error("A published navigation group label is missing.");
+      const links = (item.links ?? []).map(resolve).filter((link) => link !== null);
+      if (links.length) navigation.push({ label: item.label, links });
+    } else if (item.kind === "link") {
+      const link = resolve(item);
+      if (link) navigation.push(link);
+    } else {
+      throw new Error("A published navigation item has an unknown menu type.");
+    }
+  }
+  return { navigation, footerLinks: data.footerLinks.map(resolve).filter((link) => link !== null) };
+}

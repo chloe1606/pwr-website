@@ -15,6 +15,16 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
+export type PrimaryLink = {
+  label: string;
+  href?: string;
+};
+
+export type MoreLink = {
+  label: string;
+  href: string;
+};
+
 export type SanityImageAssetReference = {
   _ref: string;
   _type: "reference";
@@ -22,33 +32,123 @@ export type SanityImageAssetReference = {
   [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
 };
 
-export type HomePage = {
+export type SiteDetails = {
   _id: string;
-  _type: "homePage";
+  _type: "siteDetails";
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  headingFirst: string;
-  headingHighlight: string;
-  headingLast: string;
-  introduction: string;
-  primaryLinkText: string;
-  secondaryLinkText: string;
-  photo: {
-    asset?: SanityImageAssetReference;
+  nameFirstLine: string;
+  nameSecondLine: string;
+  logo: {
+    asset: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
-    alt: string;
     _type: "image";
   };
-  cards: Array<{
-    title: string;
-    text: string;
-    linkText: string;
-    href: string;
-    _key: string;
-  }>;
+  joinButton: {
+    label: string;
+    link: PageLink;
+  };
+  clubName: string;
+  homeTitle: string;
+  description: string;
+  pageLabel: string;
+  articleLabel: string;
+};
+
+export type SitePageReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sitePage";
+};
+
+export type ArticleReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "article";
+};
+
+export type HomePageReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "homePage";
+};
+
+export type WeeklyRunsPageReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "weeklyRunsPage";
+};
+
+export type JoiningPageReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "joiningPage";
+};
+
+export type BeginnersPageReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "beginnersPage";
+};
+
+export type AboutPageReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "aboutPage";
+};
+
+export type SectionPageReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sectionPage";
+};
+
+export type KnowledgeBasePageReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "knowledgeBasePage";
+};
+
+export type PageLink = {
+  _type: "pageLink";
+  kind: "page" | "existing" | "external";
+  page?:
+    | SitePageReference
+    | ArticleReference
+    | HomePageReference
+    | WeeklyRunsPageReference
+    | JoiningPageReference
+    | BeginnersPageReference
+    | AboutPageReference
+    | SectionPageReference
+    | KnowledgeBasePageReference;
+  existing?:
+    | "/"
+    | "/weekly-runs"
+    | "/beginners"
+    | "/join"
+    | "/petts-wood-10k"
+    | "/events"
+    | "/about"
+    | "/knowledge-base"
+    | "/explore/member-information"
+    | "/explore/kit-and-perks"
+    | "/explore/safety-and-guidance"
+    | "/explore/records-and-awards"
+    | "/explore/club-documents";
+  url?: string;
 };
 
 export type SanityImageCrop = {
@@ -67,16 +167,410 @@ export type SanityImageHotspot = {
   width: number;
 };
 
-export type Article = {
+export type RecordSection = {
+  _type: "recordSection";
+  heading: string;
+  kind: "results" | "selections" | "content";
+  measure?: "time" | "distance";
+  results?: Array<{
+    category: string;
+    name?: string;
+    result?: string;
+    fastest?: boolean;
+    event?: string;
+    resultsUrl?: string;
+    date?: string;
+    _type: "recordResult";
+    _key: string;
+  }>;
+  selections?: Array<{
+    name: string;
+    event: string;
+    competition: string;
+    date: string;
+    _type: "recordSelection";
+    _key: string;
+  }>;
+  body?: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | ({
+        _key: string;
+      } & ContentImage)
+    | ({
+        _key: string;
+      } & ContentDownload)
+    | ({
+        _key: string;
+      } & ContentCards)
+    | ({
+        _key: string;
+      } & ContentFaqs)
+    | ({
+        _key: string;
+      } & ContentSection)
+    | ({
+        _key: string;
+      } & ContentTextImage)
+    | ({
+        _key: string;
+      } & ContentHighlight)
+    | ({
+        _key: string;
+      } & ContentMap)
+    | ({
+        _key: string;
+      } & ContentVideo)
+    | ({
+        _key: string;
+      } & ContentCalendar)
+  >;
+};
+
+export type SiteFooter = {
   _id: string;
-  _type: "article";
+  _type: "siteFooter";
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
+  linksHeading: string;
+  contactHeading: string;
+  slogan: string;
+  meetingPlace: string;
+  meetingArea: string;
+  mapUrl: string;
+  closingLine?: string;
+};
+
+export type Seo = {
+  _type: "seo";
+  description?: string;
+  image?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+};
+
+export type ReportSection = {
+  _type: "reportSection";
+  heading?: string;
+  year?: number;
+  body?: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | ({
+        _key: string;
+      } & ContentImage)
+    | ({
+        _key: string;
+      } & ContentDownload)
+    | ({
+        _key: string;
+      } & ContentCards)
+    | ({
+        _key: string;
+      } & ContentFaqs)
+    | ({
+        _key: string;
+      } & ContentSection)
+    | ({
+        _key: string;
+      } & ContentTextImage)
+    | ({
+        _key: string;
+      } & ContentHighlight)
+    | ({
+        _key: string;
+      } & ContentMap)
+    | ({
+        _key: string;
+      } & ContentVideo)
+    | ({
+        _key: string;
+      } & ContentCalendar)
+  >;
+};
+
+export type CompetitionSection = {
+  _type: "competitionSection";
+  heading?: string;
+  kind: "content" | "fixtures" | "archive";
+  body?: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | ({
+        _key: string;
+      } & ContentImage)
+    | ({
+        _key: string;
+      } & ContentDownload)
+    | ({
+        _key: string;
+      } & ContentCards)
+    | ({
+        _key: string;
+      } & ContentFaqs)
+    | ({
+        _key: string;
+      } & ContentSection)
+    | ({
+        _key: string;
+      } & ContentTextImage)
+    | ({
+        _key: string;
+      } & ContentHighlight)
+    | ({
+        _key: string;
+      } & ContentMap)
+    | ({
+        _key: string;
+      } & ContentVideo)
+    | ({
+        _key: string;
+      } & ContentCalendar)
+  >;
+  fixtures?: Array<{
+    round: number;
+    date: string;
+    race: string;
+    report?: Array<{
+      children?: Array<{
+        marks?: Array<string>;
+        text?: string;
+        _type: "span";
+        _key: string;
+      }>;
+      style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+      listItem?: "bullet" | "number";
+      markDefs?: Array<{
+        href?: string;
+        _type: "link";
+        _key: string;
+      }>;
+      level?: number;
+      _type: "block";
+      _key: string;
+    }>;
+    _type: "competitionFixture";
+    _key: string;
+  }>;
+  years?: Array<{
+    year: number;
+    body?: Array<
+      | {
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?:
+            "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }
+      | ({
+          _key: string;
+        } & ContentImage)
+      | ({
+          _key: string;
+        } & ContentDownload)
+      | ({
+          _key: string;
+        } & ContentCards)
+      | ({
+          _key: string;
+        } & ContentFaqs)
+      | ({
+          _key: string;
+        } & ContentSection)
+      | ({
+          _key: string;
+        } & ContentTextImage)
+      | ({
+          _key: string;
+        } & ContentHighlight)
+      | ({
+          _key: string;
+        } & ContentMap)
+      | ({
+          _key: string;
+        } & ContentVideo)
+      | ({
+          _key: string;
+        } & ContentCalendar)
+    >;
+    _type: "competitionYear";
+    _key: string;
+  }>;
+  trailingBody?: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | ({
+        _key: string;
+      } & ContentImage)
+    | ({
+        _key: string;
+      } & ContentDownload)
+    | ({
+        _key: string;
+      } & ContentCards)
+    | ({
+        _key: string;
+      } & ContentFaqs)
+    | ({
+        _key: string;
+      } & ContentSection)
+    | ({
+        _key: string;
+      } & ContentTextImage)
+    | ({
+        _key: string;
+      } & ContentHighlight)
+    | ({
+        _key: string;
+      } & ContentMap)
+    | ({
+        _key: string;
+      } & ContentVideo)
+    | ({
+        _key: string;
+      } & ContentCalendar)
+  >;
+};
+
+export type SiteNavigation = {
+  _id: string;
+  _type: "siteNavigation";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  items: Array<
+    {
+      _key: string;
+    } & NavigationItem
+  >;
+  footerLinks: Array<{
+    label: string;
+    link: PageLink;
+    _type: "footerLink";
+    _key: string;
+  }>;
+};
+
+export type NavigationItem = {
+  _type: "navigationItem";
+  label: string;
+  kind: "link" | "group";
+  link?: PageLink;
+  links?: Array<{
+    label: string;
+    link: PageLink;
+    _type: "navigationLink";
+    _key: string;
+  }>;
+};
+
+export type ContentCalendar = {
+  _type: "contentCalendar";
   title: string;
-  slug: Slug;
-  summary?: string;
-  category?: "member-information" | "events-and-races" | "club-information";
+  calendar: string;
+  view: "schedule" | "month";
+};
+
+export type ContentVideo = {
+  _type: "contentVideo";
+  title: string;
+  url: string;
+};
+
+export type ContentMap = {
+  _type: "contentMap";
+  title: string;
+  address: string;
+};
+
+export type ContentHighlight = {
+  _type: "contentHighlight";
+  heading?: string;
   body: Array<{
     children?: Array<{
       marks?: Array<string>;
@@ -95,12 +589,693 @@ export type Article = {
     _type: "block";
     _key: string;
   }>;
+  kind: "information" | "reminder" | "announcement";
+};
+
+export type ContentTextImage = {
+  _type: "contentTextImage";
+  heading?: string;
+  body: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  image: ContentImage;
+  imagePosition: "left" | "right";
+};
+
+export type ContentSection = {
+  _type: "contentSection";
+  heading: string;
+  body: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  tone: "plain" | "sage" | "peach";
+};
+
+export type ContentFaqs = {
+  _type: "contentFaqs";
+  heading?: string;
+  questions: Array<{
+    question: string;
+    answer: Array<{
+      children?: Array<{
+        marks?: Array<string>;
+        text?: string;
+        _type: "span";
+        _key: string;
+      }>;
+      style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+      listItem?: "bullet" | "number";
+      markDefs?: Array<{
+        href?: string;
+        _type: "link";
+        _key: string;
+      }>;
+      level?: number;
+      _type: "block";
+      _key: string;
+    }>;
+    _type: "question";
+    _key: string;
+  }>;
+};
+
+export type ContentCards = {
+  _type: "contentCards";
+  heading?: string;
+  cards: Array<
+    {
+      _key: string;
+    } & ContentCard
+  >;
+};
+
+export type ContentCard = {
+  _type: "contentCard";
+  title: string;
+  description: string;
+  linkText: string;
+  link: PageLink;
+  image?: ContentImage;
+};
+
+export type SanityFileAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
+};
+
+export type ContentDownload = {
+  _type: "contentDownload";
+  title: string;
+  description?: string;
+  file: {
+    asset: SanityFileAssetReference;
+    media?: unknown;
+    _type: "file";
+  };
+};
+
+export type ContentImage = {
+  _type: "contentImage";
+  asset: SanityImageAssetReference;
+  media?: unknown;
+  hotspot?: SanityImageHotspot;
+  crop?: SanityImageCrop;
+  alt: string;
+  caption?: string;
+};
+
+export type KnowledgeBasePage = {
+  _id: string;
+  _type: "knowledgeBasePage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  eyebrow: string;
+  headingFirst: string;
+  headingHighlight?: string;
+  introduction: string;
+  seo?: Seo;
+};
+
+export type SectionPage = {
+  _id: string;
+  _type: "sectionPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title: string;
+  eyebrow?: string;
+  introduction: string;
+  cards: Array<{
+    title: string;
+    description?: string;
+    link: PageLink;
+    _type: "sectionCard";
+    _key: string;
+  }>;
+  seo?: Seo;
+};
+
+export type AboutPage = {
+  _id: string;
+  _type: "aboutPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  pageTitle: string;
+  hero: {
+    eyebrow: string;
+    headingFirst: string;
+    headingHighlight: string;
+    introduction: string;
+  };
+  story: {
+    eyebrow: string;
+    heading: string;
+    body: Array<{
+      children?: Array<{
+        marks?: Array<string>;
+        text?: string;
+        _type: "span";
+        _key: string;
+      }>;
+      style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+      listItem?: "bullet" | "number";
+      markDefs?: Array<{
+        href?: string;
+        _type: "link";
+        _key: string;
+      }>;
+      level?: number;
+      _type: "block";
+      _key: string;
+    }>;
+    button: {
+      label: string;
+      href: string;
+    };
+  };
+  contact: {
+    eyebrow: string;
+    heading: string;
+    beforeEmail: string;
+    afterEmail?: string;
+    link: {
+      label: string;
+      href: string;
+    };
+  };
+  seo?: Seo;
+};
+
+export type BeginnersPage = {
+  _id: string;
+  _type: "beginnersPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  pageTitle: string;
+  hero: {
+    eyebrow: string;
+    headingFirst: string;
+    headingHighlight: string;
+    introduction: string;
+  };
+  course: {
+    eyebrow: string;
+    heading: string;
+    body: Array<{
+      children?: Array<{
+        marks?: Array<string>;
+        text?: string;
+        _type: "span";
+        _key: string;
+      }>;
+      style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+      listItem?: "bullet" | "number";
+      markDefs?: Array<{
+        href?: string;
+        _type: "link";
+        _key: string;
+      }>;
+      level?: number;
+      _type: "block";
+      _key: string;
+    }>;
+  };
+  preparation: {
+    heading: string;
+    body: Array<{
+      children?: Array<{
+        marks?: Array<string>;
+        text?: string;
+        _type: "span";
+        _key: string;
+      }>;
+      style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+      listItem?: "bullet" | "number";
+      markDefs?: Array<{
+        href?: string;
+        _type: "link";
+        _key: string;
+      }>;
+      level?: number;
+      _type: "block";
+      _key: string;
+    }>;
+    button: {
+      label: string;
+      href: string;
+    };
+  };
+  information: {
+    eyebrow: string;
+    heading: string;
+    body: Array<{
+      children?: Array<{
+        marks?: Array<string>;
+        text?: string;
+        _type: "span";
+        _key: string;
+      }>;
+      style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+      listItem?: "bullet" | "number";
+      markDefs?: Array<{
+        href?: string;
+        _type: "link";
+        _key: string;
+      }>;
+      level?: number;
+      _type: "block";
+      _key: string;
+    }>;
+    link: {
+      label: string;
+      href: string;
+    };
+  };
+  seo?: Seo;
+};
+
+export type SitePage = {
+  _id: string;
+  _type: "sitePage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title: string;
+  slug: Slug;
+  previousSlugs?: Array<string>;
+  eyebrow?: string;
+  introduction?: string;
+  body: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | ({
+        _key: string;
+      } & ContentImage)
+    | ({
+        _key: string;
+      } & ContentDownload)
+    | ({
+        _key: string;
+      } & ContentCards)
+    | ({
+        _key: string;
+      } & ContentFaqs)
+    | ({
+        _key: string;
+      } & ContentSection)
+    | ({
+        _key: string;
+      } & ContentTextImage)
+    | ({
+        _key: string;
+      } & ContentHighlight)
+    | ({
+        _key: string;
+      } & ContentMap)
+    | ({
+        _key: string;
+      } & ContentVideo)
+    | ({
+        _key: string;
+      } & ContentCalendar)
+  >;
+  seo?: Seo;
 };
 
 export type Slug = {
   _type: "slug";
   current: string;
   source?: string;
+};
+
+export type ClubContacts = {
+  _id: string;
+  _type: "clubContacts";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  membershipRole: string;
+  membershipEmail: string;
+  trialEmailSubject: string;
+  additionalContacts?: Array<{
+    role: string;
+    name?: string;
+    email: string;
+    _key: string;
+  }>;
+};
+
+export type JoiningPage = {
+  _id: string;
+  _type: "joiningPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  pageTitle: string;
+  eyebrow: string;
+  headingFirst: string;
+  headingHighlight: string;
+  introduction: string;
+  mainEyebrow: string;
+  mainHeading: string;
+  mainBody: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  primaryLink: PrimaryLink;
+  secondaryBody?: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  asideEyebrow: string;
+  asideHeading: string;
+  asideBody: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  cardsEyebrow?: string;
+  cardsHeading?: string;
+  cardsIntroduction?: string;
+  cards?: Array<{
+    title: string;
+    text: string;
+    _key: string;
+  }>;
+  moreLink?: MoreLink;
+  seo?: Seo;
+};
+
+export type WeeklyRunsPage = {
+  _id: string;
+  _type: "weeklyRunsPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  pageTitle: string;
+  eyebrow: string;
+  headingFirst: string;
+  headingHighlight: string;
+  introduction: string;
+  mainEyebrow: string;
+  mainHeading: string;
+  mainBody: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  primaryLink: PrimaryLink;
+  secondaryBody?: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  asideEyebrow: string;
+  asideHeading: string;
+  asideBody: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  cardsEyebrow?: string;
+  cardsHeading?: string;
+  cardsIntroduction?: string;
+  cards?: Array<{
+    title: string;
+    text: string;
+    _key: string;
+  }>;
+  moreLink?: MoreLink;
+  seo?: Seo;
+};
+
+export type HomePage = {
+  _id: string;
+  _type: "homePage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  headingFirst: string;
+  headingHighlight?: string;
+  headingLast?: string;
+  introduction: string;
+  primaryLinkText: string;
+  primaryLink: PageLink;
+  secondaryLinkText: string;
+  secondaryLink: PageLink;
+  photo: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt: string;
+    _type: "image";
+  };
+  cards: Array<{
+    title: string;
+    text: string;
+    linkText: string;
+    href: string;
+    _key: string;
+  }>;
+  seo?: Seo;
+};
+
+export type Article = {
+  _id: string;
+  _type: "article";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title: string;
+  slug: Slug;
+  previousSlugs?: Array<string>;
+  eyebrow?: string;
+  summary?: string;
+  layout:
+    | "standard"
+    | "competition"
+    | "records"
+    | "reports"
+    | "awards"
+    | "people"
+    | "location";
+  competitionName?: string;
+  mapAddress?: string;
+  mapDirectionsUrl?: string;
+  category?: "member-information" | "events-and-races" | "club-information";
+  eventCalendar?: ContentCard;
+  eventSections?: Array<{
+    heading: string;
+    introduction?: string;
+    category: "club" | "external";
+    cards: Array<
+      {
+        _key: string;
+      } & ContentCard
+    >;
+    _type: "eventSection";
+    _key: string;
+  }>;
+  competitionSections?: Array<
+    {
+      _key: string;
+    } & CompetitionSection
+  >;
+  reportSections?: Array<
+    {
+      _key: string;
+    } & ReportSection
+  >;
+  recordSections?: Array<
+    {
+      _key: string;
+    } & RecordSection
+  >;
+  body: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | ({
+        _key: string;
+      } & ContentImage)
+    | ({
+        _key: string;
+      } & ContentDownload)
+    | ({
+        _key: string;
+      } & ContentCards)
+    | ({
+        _key: string;
+      } & ContentFaqs)
+    | ({
+        _key: string;
+      } & ContentSection)
+    | ({
+        _key: string;
+      } & ContentTextImage)
+    | ({
+        _key: string;
+      } & ContentHighlight)
+    | ({
+        _key: string;
+      } & ContentMap)
+    | ({
+        _key: string;
+      } & ContentVideo)
+    | ({
+        _key: string;
+      } & ContentCalendar)
+  >;
+  seo?: Seo;
 };
 
 export type SanityReleaseMetadata = {
@@ -239,12 +1414,52 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
+  | PrimaryLink
+  | MoreLink
   | SanityImageAssetReference
-  | HomePage
+  | SiteDetails
+  | SitePageReference
+  | ArticleReference
+  | HomePageReference
+  | WeeklyRunsPageReference
+  | JoiningPageReference
+  | BeginnersPageReference
+  | AboutPageReference
+  | SectionPageReference
+  | KnowledgeBasePageReference
+  | PageLink
   | SanityImageCrop
   | SanityImageHotspot
-  | Article
+  | RecordSection
+  | SiteFooter
+  | Seo
+  | ReportSection
+  | CompetitionSection
+  | SiteNavigation
+  | NavigationItem
+  | ContentCalendar
+  | ContentVideo
+  | ContentMap
+  | ContentHighlight
+  | ContentTextImage
+  | ContentSection
+  | ContentFaqs
+  | ContentCards
+  | ContentCard
+  | SanityFileAssetReference
+  | ContentDownload
+  | ContentImage
+  | KnowledgeBasePage
+  | SectionPage
+  | AboutPage
+  | BeginnersPage
+  | SitePage
   | Slug
+  | ClubContacts
+  | JoiningPage
+  | WeeklyRunsPage
+  | HomePage
+  | Article
   | SanityReleaseMetadata
   | SystemRelease
   | SanityImagePaletteSwatch
@@ -258,14 +1473,161 @@ export type AllSanitySchemaTypes =
 
 // Source: ../pwr-website/sanity/lib/queries.ts
 // Variable: homePageQuery
-// Query: *[_id == "homePage" && _type == "homePage"][0] {    headingFirst, headingHighlight, headingLast, introduction,    primaryLinkText, secondaryLinkText,    photo { ..., asset->{_id, metadata {dimensions}} },    cards[] { _key, title, text, linkText, href }  }
+// Query: *[_id == "homePage" && _type == "homePage"][0] {    headingFirst, headingHighlight, headingLast, introduction,    primaryLinkText, "primaryLink": primaryLink {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}},    secondaryLinkText, "secondaryLink": secondaryLink {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}},    seo {description, image {..., asset->{_id, metadata {dimensions}}}},    photo { ..., asset->{_id, metadata {dimensions}} },    cards[] { _key, title, text, linkText, href }  }
 export type HomePageQueryResult = {
   headingFirst: string;
-  headingHighlight: string;
-  headingLast: string;
+  headingHighlight: string | null;
+  headingLast: string | null;
   introduction: string;
   primaryLinkText: string;
+  primaryLink: {
+    kind: "existing" | "external" | "page";
+    existing:
+      | "/"
+      | "/about"
+      | "/beginners"
+      | "/events"
+      | "/explore/club-documents"
+      | "/explore/kit-and-perks"
+      | "/explore/member-information"
+      | "/explore/records-and-awards"
+      | "/explore/safety-and-guidance"
+      | "/join"
+      | "/knowledge-base"
+      | "/petts-wood-10k"
+      | "/weekly-runs"
+      | null;
+    url: string | null;
+    target:
+      | {
+          _id: string;
+          _type: "aboutPage";
+          slug: null;
+        }
+      | {
+          _id: string;
+          _type: "article";
+          slug: string;
+        }
+      | {
+          _id: string;
+          _type: "beginnersPage";
+          slug: null;
+        }
+      | {
+          _id: string;
+          _type: "homePage";
+          slug: null;
+        }
+      | {
+          _id: string;
+          _type: "joiningPage";
+          slug: null;
+        }
+      | {
+          _id: string;
+          _type: "knowledgeBasePage";
+          slug: null;
+        }
+      | {
+          _id: string;
+          _type: "sectionPage";
+          slug: null;
+        }
+      | {
+          _id: string;
+          _type: "sitePage";
+          slug: string;
+        }
+      | {
+          _id: string;
+          _type: "weeklyRunsPage";
+          slug: null;
+        }
+      | null;
+  };
   secondaryLinkText: string;
+  secondaryLink: {
+    kind: "existing" | "external" | "page";
+    existing:
+      | "/"
+      | "/about"
+      | "/beginners"
+      | "/events"
+      | "/explore/club-documents"
+      | "/explore/kit-and-perks"
+      | "/explore/member-information"
+      | "/explore/records-and-awards"
+      | "/explore/safety-and-guidance"
+      | "/join"
+      | "/knowledge-base"
+      | "/petts-wood-10k"
+      | "/weekly-runs"
+      | null;
+    url: string | null;
+    target:
+      | {
+          _id: string;
+          _type: "aboutPage";
+          slug: null;
+        }
+      | {
+          _id: string;
+          _type: "article";
+          slug: string;
+        }
+      | {
+          _id: string;
+          _type: "beginnersPage";
+          slug: null;
+        }
+      | {
+          _id: string;
+          _type: "homePage";
+          slug: null;
+        }
+      | {
+          _id: string;
+          _type: "joiningPage";
+          slug: null;
+        }
+      | {
+          _id: string;
+          _type: "knowledgeBasePage";
+          slug: null;
+        }
+      | {
+          _id: string;
+          _type: "sectionPage";
+          slug: null;
+        }
+      | {
+          _id: string;
+          _type: "sitePage";
+          slug: string;
+        }
+      | {
+          _id: string;
+          _type: "weeklyRunsPage";
+          slug: null;
+        }
+      | null;
+  };
+  seo: {
+    description: string | null;
+    image: {
+      asset: {
+        _id: string;
+        metadata: {
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    } | null;
+  } | null;
   photo: {
     asset: {
       _id: string;
@@ -300,48 +1662,3838 @@ export type ArticlesQueryResult = Array<{
 
 // Source: ../pwr-website/sanity/lib/queries.ts
 // Variable: searchArticlesQuery
-// Query: *[_type == "article" && defined(slug.current)] {    _id, title, summary, "slug": slug.current, "bodyText": pt::text(body)  }
+// Query: *[_type == "article" && defined(slug.current)] {    _id, title, summary, "slug": slug.current,    "bodyText": select(count(eventSections) > 0 || count(competitionSections) > 0 || count(reportSections) > 0 || count(recordSections) > 0 => "", pt::text(body)),    "contentText": select(count(eventSections) > 0 || count(competitionSections) > 0 || count(reportSections) > 0 || count(recordSections) > 0 => [], body [] {  title, heading, alt, caption, description, address, "text": pt::text(body),  image {alt, caption},  cards[] {title, description, linkText},  questions[] {question, "answer": pt::text(answer)}}),    competitionSections[] {      heading, "text": pt::text(body), "contentText": body [] {  title, heading, alt, caption, description, address, "text": pt::text(body),  image {alt, caption},  cards[] {title, description, linkText},  questions[] {question, "answer": pt::text(answer)}},      fixtures[] {round, date, race, "reportText": pt::text(report)},      years[] {year, "text": pt::text(body), "contentText": body [] {  title, heading, alt, caption, description, address, "text": pt::text(body),  image {alt, caption},  cards[] {title, description, linkText},  questions[] {question, "answer": pt::text(answer)}}},      "trailingText": pt::text(trailingBody), "trailingContent": trailingBody [] {  title, heading, alt, caption, description, address, "text": pt::text(body),  image {alt, caption},  cards[] {title, description, linkText},  questions[] {question, "answer": pt::text(answer)}}    },    reportSections[] {heading, year, "text": pt::text(body), "contentText": body [] {  title, heading, alt, caption, description, address, "text": pt::text(body),  image {alt, caption},  cards[] {title, description, linkText},  questions[] {question, "answer": pt::text(answer)}}},    recordSections[] {      heading, "text": pt::text(body), "contentText": body [] {  title, heading, alt, caption, description, address, "text": pt::text(body),  image {alt, caption},  cards[] {title, description, linkText},  questions[] {question, "answer": pt::text(answer)}},      results[] {category, name, result, event, date}, selections[] {name, event, competition, date}    },    eventCalendar {title, description, linkText},    eventSections[] {heading, introduction, cards[] {title, description, linkText}}  }
 export type SearchArticlesQueryResult = Array<{
   _id: string;
   title: string;
   summary: string | null;
   slug: string;
-  bodyText: string;
+  bodyText: string | "";
+  contentText:
+    | Array<never>
+    | Array<
+        | {
+            title: null;
+            heading: string | null;
+            alt: null;
+            caption: null;
+            description: null;
+            address: null;
+            text: string;
+            image: null;
+            cards: Array<{
+              title: string;
+              description: string;
+              linkText: string;
+            }>;
+            questions: null;
+          }
+        | {
+            title: null;
+            heading: null;
+            alt: null;
+            caption: null;
+            description: null;
+            address: null;
+            text: string;
+            image: null;
+            cards: null;
+            questions: null;
+          }
+        | {
+            title: string;
+            heading: null;
+            alt: null;
+            caption: null;
+            description: null;
+            address: null;
+            text: string;
+            image: null;
+            cards: null;
+            questions: null;
+          }
+        | {
+            title: null;
+            heading: string;
+            alt: null;
+            caption: null;
+            description: null;
+            address: null;
+            text: string;
+            image: null;
+            cards: null;
+            questions: null;
+          }
+        | {
+            title: null;
+            heading: string | null;
+            alt: null;
+            caption: null;
+            description: null;
+            address: null;
+            text: string;
+            image: null;
+            cards: null;
+            questions: Array<{
+              question: string;
+              answer: string;
+            }>;
+          }
+        | {
+            title: null;
+            heading: string | null;
+            alt: null;
+            caption: null;
+            description: null;
+            address: null;
+            text: string;
+            image: null;
+            cards: null;
+            questions: null;
+          }
+        | {
+            title: null;
+            heading: string | null;
+            alt: null;
+            caption: null;
+            description: null;
+            address: null;
+            text: string;
+            image: {
+              alt: string;
+              caption: string | null;
+            };
+            cards: null;
+            questions: null;
+          }
+        | {
+            title: string;
+            heading: null;
+            alt: null;
+            caption: null;
+            description: string | null;
+            address: null;
+            text: string;
+            image: null;
+            cards: null;
+            questions: null;
+          }
+        | {
+            title: null;
+            heading: null;
+            alt: string;
+            caption: string | null;
+            description: null;
+            address: null;
+            text: string;
+            image: null;
+            cards: null;
+            questions: null;
+          }
+        | {
+            title: string;
+            heading: null;
+            alt: null;
+            caption: null;
+            description: null;
+            address: string;
+            text: string;
+            image: null;
+            cards: null;
+            questions: null;
+          }
+      >;
+  competitionSections: Array<{
+    heading: string | null;
+    text: string;
+    contentText: Array<
+      | {
+          title: null;
+          heading: string | null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: Array<{
+            title: string;
+            description: string;
+            linkText: string;
+          }>;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: string;
+          heading: null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: string;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: string | null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: Array<{
+            question: string;
+            answer: string;
+          }>;
+        }
+      | {
+          title: null;
+          heading: string | null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: string | null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: {
+            alt: string;
+            caption: string | null;
+          };
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: string;
+          heading: null;
+          alt: null;
+          caption: null;
+          description: string | null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: null;
+          alt: string;
+          caption: string | null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: string;
+          heading: null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: string;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+    > | null;
+    fixtures: Array<{
+      round: number;
+      date: string;
+      race: string;
+      reportText: string;
+    }> | null;
+    years: Array<{
+      year: number;
+      text: string;
+      contentText: Array<
+        | {
+            title: null;
+            heading: string | null;
+            alt: null;
+            caption: null;
+            description: null;
+            address: null;
+            text: string;
+            image: null;
+            cards: Array<{
+              title: string;
+              description: string;
+              linkText: string;
+            }>;
+            questions: null;
+          }
+        | {
+            title: null;
+            heading: null;
+            alt: null;
+            caption: null;
+            description: null;
+            address: null;
+            text: string;
+            image: null;
+            cards: null;
+            questions: null;
+          }
+        | {
+            title: string;
+            heading: null;
+            alt: null;
+            caption: null;
+            description: null;
+            address: null;
+            text: string;
+            image: null;
+            cards: null;
+            questions: null;
+          }
+        | {
+            title: null;
+            heading: string;
+            alt: null;
+            caption: null;
+            description: null;
+            address: null;
+            text: string;
+            image: null;
+            cards: null;
+            questions: null;
+          }
+        | {
+            title: null;
+            heading: string | null;
+            alt: null;
+            caption: null;
+            description: null;
+            address: null;
+            text: string;
+            image: null;
+            cards: null;
+            questions: Array<{
+              question: string;
+              answer: string;
+            }>;
+          }
+        | {
+            title: null;
+            heading: string | null;
+            alt: null;
+            caption: null;
+            description: null;
+            address: null;
+            text: string;
+            image: null;
+            cards: null;
+            questions: null;
+          }
+        | {
+            title: null;
+            heading: string | null;
+            alt: null;
+            caption: null;
+            description: null;
+            address: null;
+            text: string;
+            image: {
+              alt: string;
+              caption: string | null;
+            };
+            cards: null;
+            questions: null;
+          }
+        | {
+            title: string;
+            heading: null;
+            alt: null;
+            caption: null;
+            description: string | null;
+            address: null;
+            text: string;
+            image: null;
+            cards: null;
+            questions: null;
+          }
+        | {
+            title: null;
+            heading: null;
+            alt: string;
+            caption: string | null;
+            description: null;
+            address: null;
+            text: string;
+            image: null;
+            cards: null;
+            questions: null;
+          }
+        | {
+            title: string;
+            heading: null;
+            alt: null;
+            caption: null;
+            description: null;
+            address: string;
+            text: string;
+            image: null;
+            cards: null;
+            questions: null;
+          }
+      > | null;
+    }> | null;
+    trailingText: string;
+    trailingContent: Array<
+      | {
+          title: null;
+          heading: string | null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: Array<{
+            title: string;
+            description: string;
+            linkText: string;
+          }>;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: string;
+          heading: null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: string;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: string | null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: Array<{
+            question: string;
+            answer: string;
+          }>;
+        }
+      | {
+          title: null;
+          heading: string | null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: string | null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: {
+            alt: string;
+            caption: string | null;
+          };
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: string;
+          heading: null;
+          alt: null;
+          caption: null;
+          description: string | null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: null;
+          alt: string;
+          caption: string | null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: string;
+          heading: null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: string;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+    > | null;
+  }> | null;
+  reportSections: Array<{
+    heading: string | null;
+    year: number | null;
+    text: string;
+    contentText: Array<
+      | {
+          title: null;
+          heading: string | null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: Array<{
+            title: string;
+            description: string;
+            linkText: string;
+          }>;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: string;
+          heading: null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: string;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: string | null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: Array<{
+            question: string;
+            answer: string;
+          }>;
+        }
+      | {
+          title: null;
+          heading: string | null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: string | null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: {
+            alt: string;
+            caption: string | null;
+          };
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: string;
+          heading: null;
+          alt: null;
+          caption: null;
+          description: string | null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: null;
+          alt: string;
+          caption: string | null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: string;
+          heading: null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: string;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+    > | null;
+  }> | null;
+  recordSections: Array<{
+    heading: string;
+    text: string;
+    contentText: Array<
+      | {
+          title: null;
+          heading: string | null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: Array<{
+            title: string;
+            description: string;
+            linkText: string;
+          }>;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: string;
+          heading: null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: string;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: string | null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: Array<{
+            question: string;
+            answer: string;
+          }>;
+        }
+      | {
+          title: null;
+          heading: string | null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: string | null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: {
+            alt: string;
+            caption: string | null;
+          };
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: string;
+          heading: null;
+          alt: null;
+          caption: null;
+          description: string | null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: null;
+          alt: string;
+          caption: string | null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: string;
+          heading: null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: string;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+    > | null;
+    results: Array<{
+      category: string;
+      name: string | null;
+      result: string | null;
+      event: string | null;
+      date: string | null;
+    }> | null;
+    selections: Array<{
+      name: string;
+      event: string;
+      competition: string;
+      date: string;
+    }> | null;
+  }> | null;
+  eventCalendar: {
+    title: string;
+    description: string;
+    linkText: string;
+  } | null;
+  eventSections: Array<{
+    heading: string;
+    introduction: string | null;
+    cards: Array<{
+      title: string;
+      description: string;
+      linkText: string;
+    }>;
+  }> | null;
 }>;
 
 // Source: ../pwr-website/sanity/lib/queries.ts
 // Variable: articleQuery
-// Query: *[_type == "article" && slug.current == $slug][0] {    title, summary, body  }
+// Query: *[_type == "article" && (slug.current == $slug || $slug in previousSlugs)] | order((slug.current == $slug) desc)[0] {    _id, "slug": slug.current, layout, eyebrow, competitionName, title, summary, seo {description, image {..., asset->{_id, metadata {dimensions}}}}, body [] {  ...,  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},  _type == "contentCards" => {cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}},  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}}, mapAddress, mapDirectionsUrl,    competitionSections[] {      ..., body [] {  ...,  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},  _type == "contentCards" => {cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}},  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}}, fixtures[] {..., report},      years[] {..., body [] {  ...,  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},  _type == "contentCards" => {cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}},  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}}}, trailingBody [] {  ...,  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},  _type == "contentCards" => {cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}},  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}}    },    reportSections[] {..., body [] {  ...,  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},  _type == "contentCards" => {cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}},  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}}},    recordSections[] {..., body [] {  ...,  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},  _type == "contentCards" => {cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}},  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}}}  }
 export type ArticleQueryResult = {
+  _id: string;
+  slug: string;
+  layout:
+    | "awards"
+    | "competition"
+    | "location"
+    | "people"
+    | "records"
+    | "reports"
+    | "standard";
+  eyebrow: string | null;
+  competitionName: string | null;
   title: string;
   summary: string | null;
-  body: Array<{
-    children?: Array<{
-      marks?: Array<string>;
-      text?: string;
-      _type: "span";
-      _key: string;
-    }>;
-    style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
-    listItem?: "bullet" | "number";
-    markDefs?: Array<{
-      href?: string;
-      _type: "link";
-      _key: string;
-    }>;
-    level?: number;
-    _type: "block";
+  seo: {
+    description: string | null;
+    image: {
+      asset: {
+        _id: string;
+        metadata: {
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    } | null;
+  } | null;
+  body: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | {
+        _key: string;
+        _type: "contentCalendar";
+        title: string;
+        calendar: string;
+        view: "month" | "schedule";
+      }
+    | {
+        _key: string;
+        _type: "contentCards";
+        heading?: string;
+        cards: Array<{
+          _key: string;
+          title: string;
+          description: string;
+          linkText: string;
+          link: {
+            kind: "existing" | "external" | "page";
+            existing:
+              | "/"
+              | "/about"
+              | "/beginners"
+              | "/events"
+              | "/explore/club-documents"
+              | "/explore/kit-and-perks"
+              | "/explore/member-information"
+              | "/explore/records-and-awards"
+              | "/explore/safety-and-guidance"
+              | "/join"
+              | "/knowledge-base"
+              | "/petts-wood-10k"
+              | "/weekly-runs"
+              | null;
+            url: string | null;
+            target:
+              | {
+                  _id: string;
+                  _type: "aboutPage";
+                  slug: null;
+                }
+              | {
+                  _id: string;
+                  _type: "article";
+                  slug: string;
+                }
+              | {
+                  _id: string;
+                  _type: "beginnersPage";
+                  slug: null;
+                }
+              | {
+                  _id: string;
+                  _type: "homePage";
+                  slug: null;
+                }
+              | {
+                  _id: string;
+                  _type: "joiningPage";
+                  slug: null;
+                }
+              | {
+                  _id: string;
+                  _type: "knowledgeBasePage";
+                  slug: null;
+                }
+              | {
+                  _id: string;
+                  _type: "sectionPage";
+                  slug: null;
+                }
+              | {
+                  _id: string;
+                  _type: "sitePage";
+                  slug: string;
+                }
+              | {
+                  _id: string;
+                  _type: "weeklyRunsPage";
+                  slug: null;
+                }
+              | null;
+          };
+          image: {
+            _type: "contentImage";
+            asset: {
+              _id: string;
+              metadata: {
+                dimensions: SanityImageDimensions | null;
+              } | null;
+            };
+            media?: unknown;
+            hotspot?: SanityImageHotspot;
+            crop?: SanityImageCrop;
+            alt: string;
+            caption?: string;
+          } | null;
+        }>;
+      }
+    | {
+        _key: string;
+        _type: "contentDownload";
+        title: string;
+        description?: string;
+        file: {
+          asset: {
+            url: string;
+            originalFilename: string | null;
+            size: number;
+          };
+        };
+      }
+    | {
+        _key: string;
+        _type: "contentFaqs";
+        heading?: string;
+        questions: Array<{
+          question: string;
+          answer: Array<{
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?:
+              "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }>;
+          _type: "question";
+          _key: string;
+        }>;
+      }
+    | {
+        _key: string;
+        _type: "contentHighlight";
+        heading?: string;
+        body: Array<{
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?:
+            "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }>;
+        kind: "announcement" | "information" | "reminder";
+      }
+    | {
+        _key: string;
+        _type: "contentImage";
+        asset: {
+          _id: string;
+          metadata: {
+            dimensions: SanityImageDimensions | null;
+          } | null;
+        };
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        alt: string;
+        caption?: string;
+      }
+    | {
+        _key: string;
+        _type: "contentMap";
+        title: string;
+        address: string;
+      }
+    | {
+        _key: string;
+        _type: "contentSection";
+        heading: string;
+        body: Array<{
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?:
+            "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }>;
+        tone: "peach" | "plain" | "sage";
+      }
+    | {
+        _key: string;
+        _type: "contentTextImage";
+        heading?: string;
+        body: Array<{
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?:
+            "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }>;
+        image: {
+          _type: "contentImage";
+          asset: {
+            _id: string;
+            metadata: {
+              dimensions: SanityImageDimensions | null;
+            } | null;
+          };
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt: string;
+          caption?: string;
+        };
+        imagePosition: "left" | "right";
+      }
+    | {
+        _key: string;
+        _type: "contentVideo";
+        title: string;
+        url: string;
+      }
+  >;
+  mapAddress: string | null;
+  mapDirectionsUrl: string | null;
+  competitionSections: Array<{
     _key: string;
-  }>;
+    _type: "competitionSection";
+    heading?: string;
+    kind: "archive" | "content" | "fixtures";
+    body: Array<
+      | {
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?:
+            "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }
+      | {
+          _key: string;
+          _type: "contentCalendar";
+          title: string;
+          calendar: string;
+          view: "month" | "schedule";
+        }
+      | {
+          _key: string;
+          _type: "contentCards";
+          heading?: string;
+          cards: Array<{
+            _key: string;
+            title: string;
+            description: string;
+            linkText: string;
+            link: {
+              kind: "existing" | "external" | "page";
+              existing:
+                | "/"
+                | "/about"
+                | "/beginners"
+                | "/events"
+                | "/explore/club-documents"
+                | "/explore/kit-and-perks"
+                | "/explore/member-information"
+                | "/explore/records-and-awards"
+                | "/explore/safety-and-guidance"
+                | "/join"
+                | "/knowledge-base"
+                | "/petts-wood-10k"
+                | "/weekly-runs"
+                | null;
+              url: string | null;
+              target:
+                | {
+                    _id: string;
+                    _type: "aboutPage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "article";
+                    slug: string;
+                  }
+                | {
+                    _id: string;
+                    _type: "beginnersPage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "homePage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "joiningPage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "knowledgeBasePage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "sectionPage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "sitePage";
+                    slug: string;
+                  }
+                | {
+                    _id: string;
+                    _type: "weeklyRunsPage";
+                    slug: null;
+                  }
+                | null;
+            };
+            image: {
+              _type: "contentImage";
+              asset: {
+                _id: string;
+                metadata: {
+                  dimensions: SanityImageDimensions | null;
+                } | null;
+              };
+              media?: unknown;
+              hotspot?: SanityImageHotspot;
+              crop?: SanityImageCrop;
+              alt: string;
+              caption?: string;
+            } | null;
+          }>;
+        }
+      | {
+          _key: string;
+          _type: "contentDownload";
+          title: string;
+          description?: string;
+          file: {
+            asset: {
+              url: string;
+              originalFilename: string | null;
+              size: number;
+            };
+          };
+        }
+      | {
+          _key: string;
+          _type: "contentFaqs";
+          heading?: string;
+          questions: Array<{
+            question: string;
+            answer: Array<{
+              children?: Array<{
+                marks?: Array<string>;
+                text?: string;
+                _type: "span";
+                _key: string;
+              }>;
+              style?:
+                | "blockquote"
+                | "h1"
+                | "h2"
+                | "h3"
+                | "h4"
+                | "h5"
+                | "h6"
+                | "normal";
+              listItem?: "bullet" | "number";
+              markDefs?: Array<{
+                href?: string;
+                _type: "link";
+                _key: string;
+              }>;
+              level?: number;
+              _type: "block";
+              _key: string;
+            }>;
+            _type: "question";
+            _key: string;
+          }>;
+        }
+      | {
+          _key: string;
+          _type: "contentHighlight";
+          heading?: string;
+          body: Array<{
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?:
+              "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }>;
+          kind: "announcement" | "information" | "reminder";
+        }
+      | {
+          _key: string;
+          _type: "contentImage";
+          asset: {
+            _id: string;
+            metadata: {
+              dimensions: SanityImageDimensions | null;
+            } | null;
+          };
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt: string;
+          caption?: string;
+        }
+      | {
+          _key: string;
+          _type: "contentMap";
+          title: string;
+          address: string;
+        }
+      | {
+          _key: string;
+          _type: "contentSection";
+          heading: string;
+          body: Array<{
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?:
+              "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }>;
+          tone: "peach" | "plain" | "sage";
+        }
+      | {
+          _key: string;
+          _type: "contentTextImage";
+          heading?: string;
+          body: Array<{
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?:
+              "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }>;
+          image: {
+            _type: "contentImage";
+            asset: {
+              _id: string;
+              metadata: {
+                dimensions: SanityImageDimensions | null;
+              } | null;
+            };
+            media?: unknown;
+            hotspot?: SanityImageHotspot;
+            crop?: SanityImageCrop;
+            alt: string;
+            caption?: string;
+          };
+          imagePosition: "left" | "right";
+        }
+      | {
+          _key: string;
+          _type: "contentVideo";
+          title: string;
+          url: string;
+        }
+    > | null;
+    fixtures: Array<{
+      round: number;
+      date: string;
+      race: string;
+      report: Array<{
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }> | null;
+      _type: "competitionFixture";
+      _key: string;
+    }> | null;
+    years: Array<{
+      year: number;
+      body: Array<
+        | {
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?:
+              "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }
+        | {
+            _key: string;
+            _type: "contentCalendar";
+            title: string;
+            calendar: string;
+            view: "month" | "schedule";
+          }
+        | {
+            _key: string;
+            _type: "contentCards";
+            heading?: string;
+            cards: Array<{
+              _key: string;
+              title: string;
+              description: string;
+              linkText: string;
+              link: {
+                kind: "existing" | "external" | "page";
+                existing:
+                  | "/"
+                  | "/about"
+                  | "/beginners"
+                  | "/events"
+                  | "/explore/club-documents"
+                  | "/explore/kit-and-perks"
+                  | "/explore/member-information"
+                  | "/explore/records-and-awards"
+                  | "/explore/safety-and-guidance"
+                  | "/join"
+                  | "/knowledge-base"
+                  | "/petts-wood-10k"
+                  | "/weekly-runs"
+                  | null;
+                url: string | null;
+                target:
+                  | {
+                      _id: string;
+                      _type: "aboutPage";
+                      slug: null;
+                    }
+                  | {
+                      _id: string;
+                      _type: "article";
+                      slug: string;
+                    }
+                  | {
+                      _id: string;
+                      _type: "beginnersPage";
+                      slug: null;
+                    }
+                  | {
+                      _id: string;
+                      _type: "homePage";
+                      slug: null;
+                    }
+                  | {
+                      _id: string;
+                      _type: "joiningPage";
+                      slug: null;
+                    }
+                  | {
+                      _id: string;
+                      _type: "knowledgeBasePage";
+                      slug: null;
+                    }
+                  | {
+                      _id: string;
+                      _type: "sectionPage";
+                      slug: null;
+                    }
+                  | {
+                      _id: string;
+                      _type: "sitePage";
+                      slug: string;
+                    }
+                  | {
+                      _id: string;
+                      _type: "weeklyRunsPage";
+                      slug: null;
+                    }
+                  | null;
+              };
+              image: {
+                _type: "contentImage";
+                asset: {
+                  _id: string;
+                  metadata: {
+                    dimensions: SanityImageDimensions | null;
+                  } | null;
+                };
+                media?: unknown;
+                hotspot?: SanityImageHotspot;
+                crop?: SanityImageCrop;
+                alt: string;
+                caption?: string;
+              } | null;
+            }>;
+          }
+        | {
+            _key: string;
+            _type: "contentDownload";
+            title: string;
+            description?: string;
+            file: {
+              asset: {
+                url: string;
+                originalFilename: string | null;
+                size: number;
+              };
+            };
+          }
+        | {
+            _key: string;
+            _type: "contentFaqs";
+            heading?: string;
+            questions: Array<{
+              question: string;
+              answer: Array<{
+                children?: Array<{
+                  marks?: Array<string>;
+                  text?: string;
+                  _type: "span";
+                  _key: string;
+                }>;
+                style?:
+                  | "blockquote"
+                  | "h1"
+                  | "h2"
+                  | "h3"
+                  | "h4"
+                  | "h5"
+                  | "h6"
+                  | "normal";
+                listItem?: "bullet" | "number";
+                markDefs?: Array<{
+                  href?: string;
+                  _type: "link";
+                  _key: string;
+                }>;
+                level?: number;
+                _type: "block";
+                _key: string;
+              }>;
+              _type: "question";
+              _key: string;
+            }>;
+          }
+        | {
+            _key: string;
+            _type: "contentHighlight";
+            heading?: string;
+            body: Array<{
+              children?: Array<{
+                marks?: Array<string>;
+                text?: string;
+                _type: "span";
+                _key: string;
+              }>;
+              style?:
+                | "blockquote"
+                | "h1"
+                | "h2"
+                | "h3"
+                | "h4"
+                | "h5"
+                | "h6"
+                | "normal";
+              listItem?: "bullet" | "number";
+              markDefs?: Array<{
+                href?: string;
+                _type: "link";
+                _key: string;
+              }>;
+              level?: number;
+              _type: "block";
+              _key: string;
+            }>;
+            kind: "announcement" | "information" | "reminder";
+          }
+        | {
+            _key: string;
+            _type: "contentImage";
+            asset: {
+              _id: string;
+              metadata: {
+                dimensions: SanityImageDimensions | null;
+              } | null;
+            };
+            media?: unknown;
+            hotspot?: SanityImageHotspot;
+            crop?: SanityImageCrop;
+            alt: string;
+            caption?: string;
+          }
+        | {
+            _key: string;
+            _type: "contentMap";
+            title: string;
+            address: string;
+          }
+        | {
+            _key: string;
+            _type: "contentSection";
+            heading: string;
+            body: Array<{
+              children?: Array<{
+                marks?: Array<string>;
+                text?: string;
+                _type: "span";
+                _key: string;
+              }>;
+              style?:
+                | "blockquote"
+                | "h1"
+                | "h2"
+                | "h3"
+                | "h4"
+                | "h5"
+                | "h6"
+                | "normal";
+              listItem?: "bullet" | "number";
+              markDefs?: Array<{
+                href?: string;
+                _type: "link";
+                _key: string;
+              }>;
+              level?: number;
+              _type: "block";
+              _key: string;
+            }>;
+            tone: "peach" | "plain" | "sage";
+          }
+        | {
+            _key: string;
+            _type: "contentTextImage";
+            heading?: string;
+            body: Array<{
+              children?: Array<{
+                marks?: Array<string>;
+                text?: string;
+                _type: "span";
+                _key: string;
+              }>;
+              style?:
+                | "blockquote"
+                | "h1"
+                | "h2"
+                | "h3"
+                | "h4"
+                | "h5"
+                | "h6"
+                | "normal";
+              listItem?: "bullet" | "number";
+              markDefs?: Array<{
+                href?: string;
+                _type: "link";
+                _key: string;
+              }>;
+              level?: number;
+              _type: "block";
+              _key: string;
+            }>;
+            image: {
+              _type: "contentImage";
+              asset: {
+                _id: string;
+                metadata: {
+                  dimensions: SanityImageDimensions | null;
+                } | null;
+              };
+              media?: unknown;
+              hotspot?: SanityImageHotspot;
+              crop?: SanityImageCrop;
+              alt: string;
+              caption?: string;
+            };
+            imagePosition: "left" | "right";
+          }
+        | {
+            _key: string;
+            _type: "contentVideo";
+            title: string;
+            url: string;
+          }
+      > | null;
+      _type: "competitionYear";
+      _key: string;
+    }> | null;
+    trailingBody: Array<
+      | {
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?:
+            "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }
+      | {
+          _key: string;
+          _type: "contentCalendar";
+          title: string;
+          calendar: string;
+          view: "month" | "schedule";
+        }
+      | {
+          _key: string;
+          _type: "contentCards";
+          heading?: string;
+          cards: Array<{
+            _key: string;
+            title: string;
+            description: string;
+            linkText: string;
+            link: {
+              kind: "existing" | "external" | "page";
+              existing:
+                | "/"
+                | "/about"
+                | "/beginners"
+                | "/events"
+                | "/explore/club-documents"
+                | "/explore/kit-and-perks"
+                | "/explore/member-information"
+                | "/explore/records-and-awards"
+                | "/explore/safety-and-guidance"
+                | "/join"
+                | "/knowledge-base"
+                | "/petts-wood-10k"
+                | "/weekly-runs"
+                | null;
+              url: string | null;
+              target:
+                | {
+                    _id: string;
+                    _type: "aboutPage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "article";
+                    slug: string;
+                  }
+                | {
+                    _id: string;
+                    _type: "beginnersPage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "homePage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "joiningPage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "knowledgeBasePage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "sectionPage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "sitePage";
+                    slug: string;
+                  }
+                | {
+                    _id: string;
+                    _type: "weeklyRunsPage";
+                    slug: null;
+                  }
+                | null;
+            };
+            image: {
+              _type: "contentImage";
+              asset: {
+                _id: string;
+                metadata: {
+                  dimensions: SanityImageDimensions | null;
+                } | null;
+              };
+              media?: unknown;
+              hotspot?: SanityImageHotspot;
+              crop?: SanityImageCrop;
+              alt: string;
+              caption?: string;
+            } | null;
+          }>;
+        }
+      | {
+          _key: string;
+          _type: "contentDownload";
+          title: string;
+          description?: string;
+          file: {
+            asset: {
+              url: string;
+              originalFilename: string | null;
+              size: number;
+            };
+          };
+        }
+      | {
+          _key: string;
+          _type: "contentFaqs";
+          heading?: string;
+          questions: Array<{
+            question: string;
+            answer: Array<{
+              children?: Array<{
+                marks?: Array<string>;
+                text?: string;
+                _type: "span";
+                _key: string;
+              }>;
+              style?:
+                | "blockquote"
+                | "h1"
+                | "h2"
+                | "h3"
+                | "h4"
+                | "h5"
+                | "h6"
+                | "normal";
+              listItem?: "bullet" | "number";
+              markDefs?: Array<{
+                href?: string;
+                _type: "link";
+                _key: string;
+              }>;
+              level?: number;
+              _type: "block";
+              _key: string;
+            }>;
+            _type: "question";
+            _key: string;
+          }>;
+        }
+      | {
+          _key: string;
+          _type: "contentHighlight";
+          heading?: string;
+          body: Array<{
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?:
+              "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }>;
+          kind: "announcement" | "information" | "reminder";
+        }
+      | {
+          _key: string;
+          _type: "contentImage";
+          asset: {
+            _id: string;
+            metadata: {
+              dimensions: SanityImageDimensions | null;
+            } | null;
+          };
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt: string;
+          caption?: string;
+        }
+      | {
+          _key: string;
+          _type: "contentMap";
+          title: string;
+          address: string;
+        }
+      | {
+          _key: string;
+          _type: "contentSection";
+          heading: string;
+          body: Array<{
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?:
+              "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }>;
+          tone: "peach" | "plain" | "sage";
+        }
+      | {
+          _key: string;
+          _type: "contentTextImage";
+          heading?: string;
+          body: Array<{
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?:
+              "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }>;
+          image: {
+            _type: "contentImage";
+            asset: {
+              _id: string;
+              metadata: {
+                dimensions: SanityImageDimensions | null;
+              } | null;
+            };
+            media?: unknown;
+            hotspot?: SanityImageHotspot;
+            crop?: SanityImageCrop;
+            alt: string;
+            caption?: string;
+          };
+          imagePosition: "left" | "right";
+        }
+      | {
+          _key: string;
+          _type: "contentVideo";
+          title: string;
+          url: string;
+        }
+    > | null;
+  }> | null;
+  reportSections: Array<{
+    _key: string;
+    _type: "reportSection";
+    heading?: string;
+    year?: number;
+    body: Array<
+      | {
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?:
+            "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }
+      | {
+          _key: string;
+          _type: "contentCalendar";
+          title: string;
+          calendar: string;
+          view: "month" | "schedule";
+        }
+      | {
+          _key: string;
+          _type: "contentCards";
+          heading?: string;
+          cards: Array<{
+            _key: string;
+            title: string;
+            description: string;
+            linkText: string;
+            link: {
+              kind: "existing" | "external" | "page";
+              existing:
+                | "/"
+                | "/about"
+                | "/beginners"
+                | "/events"
+                | "/explore/club-documents"
+                | "/explore/kit-and-perks"
+                | "/explore/member-information"
+                | "/explore/records-and-awards"
+                | "/explore/safety-and-guidance"
+                | "/join"
+                | "/knowledge-base"
+                | "/petts-wood-10k"
+                | "/weekly-runs"
+                | null;
+              url: string | null;
+              target:
+                | {
+                    _id: string;
+                    _type: "aboutPage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "article";
+                    slug: string;
+                  }
+                | {
+                    _id: string;
+                    _type: "beginnersPage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "homePage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "joiningPage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "knowledgeBasePage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "sectionPage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "sitePage";
+                    slug: string;
+                  }
+                | {
+                    _id: string;
+                    _type: "weeklyRunsPage";
+                    slug: null;
+                  }
+                | null;
+            };
+            image: {
+              _type: "contentImage";
+              asset: {
+                _id: string;
+                metadata: {
+                  dimensions: SanityImageDimensions | null;
+                } | null;
+              };
+              media?: unknown;
+              hotspot?: SanityImageHotspot;
+              crop?: SanityImageCrop;
+              alt: string;
+              caption?: string;
+            } | null;
+          }>;
+        }
+      | {
+          _key: string;
+          _type: "contentDownload";
+          title: string;
+          description?: string;
+          file: {
+            asset: {
+              url: string;
+              originalFilename: string | null;
+              size: number;
+            };
+          };
+        }
+      | {
+          _key: string;
+          _type: "contentFaqs";
+          heading?: string;
+          questions: Array<{
+            question: string;
+            answer: Array<{
+              children?: Array<{
+                marks?: Array<string>;
+                text?: string;
+                _type: "span";
+                _key: string;
+              }>;
+              style?:
+                | "blockquote"
+                | "h1"
+                | "h2"
+                | "h3"
+                | "h4"
+                | "h5"
+                | "h6"
+                | "normal";
+              listItem?: "bullet" | "number";
+              markDefs?: Array<{
+                href?: string;
+                _type: "link";
+                _key: string;
+              }>;
+              level?: number;
+              _type: "block";
+              _key: string;
+            }>;
+            _type: "question";
+            _key: string;
+          }>;
+        }
+      | {
+          _key: string;
+          _type: "contentHighlight";
+          heading?: string;
+          body: Array<{
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?:
+              "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }>;
+          kind: "announcement" | "information" | "reminder";
+        }
+      | {
+          _key: string;
+          _type: "contentImage";
+          asset: {
+            _id: string;
+            metadata: {
+              dimensions: SanityImageDimensions | null;
+            } | null;
+          };
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt: string;
+          caption?: string;
+        }
+      | {
+          _key: string;
+          _type: "contentMap";
+          title: string;
+          address: string;
+        }
+      | {
+          _key: string;
+          _type: "contentSection";
+          heading: string;
+          body: Array<{
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?:
+              "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }>;
+          tone: "peach" | "plain" | "sage";
+        }
+      | {
+          _key: string;
+          _type: "contentTextImage";
+          heading?: string;
+          body: Array<{
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?:
+              "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }>;
+          image: {
+            _type: "contentImage";
+            asset: {
+              _id: string;
+              metadata: {
+                dimensions: SanityImageDimensions | null;
+              } | null;
+            };
+            media?: unknown;
+            hotspot?: SanityImageHotspot;
+            crop?: SanityImageCrop;
+            alt: string;
+            caption?: string;
+          };
+          imagePosition: "left" | "right";
+        }
+      | {
+          _key: string;
+          _type: "contentVideo";
+          title: string;
+          url: string;
+        }
+    > | null;
+  }> | null;
+  recordSections: Array<{
+    _key: string;
+    _type: "recordSection";
+    heading: string;
+    kind: "content" | "results" | "selections";
+    measure?: "distance" | "time";
+    results?: Array<{
+      category: string;
+      name?: string;
+      result?: string;
+      fastest?: boolean;
+      event?: string;
+      resultsUrl?: string;
+      date?: string;
+      _type: "recordResult";
+      _key: string;
+    }>;
+    selections?: Array<{
+      name: string;
+      event: string;
+      competition: string;
+      date: string;
+      _type: "recordSelection";
+      _key: string;
+    }>;
+    body: Array<
+      | {
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?:
+            "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }
+      | {
+          _key: string;
+          _type: "contentCalendar";
+          title: string;
+          calendar: string;
+          view: "month" | "schedule";
+        }
+      | {
+          _key: string;
+          _type: "contentCards";
+          heading?: string;
+          cards: Array<{
+            _key: string;
+            title: string;
+            description: string;
+            linkText: string;
+            link: {
+              kind: "existing" | "external" | "page";
+              existing:
+                | "/"
+                | "/about"
+                | "/beginners"
+                | "/events"
+                | "/explore/club-documents"
+                | "/explore/kit-and-perks"
+                | "/explore/member-information"
+                | "/explore/records-and-awards"
+                | "/explore/safety-and-guidance"
+                | "/join"
+                | "/knowledge-base"
+                | "/petts-wood-10k"
+                | "/weekly-runs"
+                | null;
+              url: string | null;
+              target:
+                | {
+                    _id: string;
+                    _type: "aboutPage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "article";
+                    slug: string;
+                  }
+                | {
+                    _id: string;
+                    _type: "beginnersPage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "homePage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "joiningPage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "knowledgeBasePage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "sectionPage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "sitePage";
+                    slug: string;
+                  }
+                | {
+                    _id: string;
+                    _type: "weeklyRunsPage";
+                    slug: null;
+                  }
+                | null;
+            };
+            image: {
+              _type: "contentImage";
+              asset: {
+                _id: string;
+                metadata: {
+                  dimensions: SanityImageDimensions | null;
+                } | null;
+              };
+              media?: unknown;
+              hotspot?: SanityImageHotspot;
+              crop?: SanityImageCrop;
+              alt: string;
+              caption?: string;
+            } | null;
+          }>;
+        }
+      | {
+          _key: string;
+          _type: "contentDownload";
+          title: string;
+          description?: string;
+          file: {
+            asset: {
+              url: string;
+              originalFilename: string | null;
+              size: number;
+            };
+          };
+        }
+      | {
+          _key: string;
+          _type: "contentFaqs";
+          heading?: string;
+          questions: Array<{
+            question: string;
+            answer: Array<{
+              children?: Array<{
+                marks?: Array<string>;
+                text?: string;
+                _type: "span";
+                _key: string;
+              }>;
+              style?:
+                | "blockquote"
+                | "h1"
+                | "h2"
+                | "h3"
+                | "h4"
+                | "h5"
+                | "h6"
+                | "normal";
+              listItem?: "bullet" | "number";
+              markDefs?: Array<{
+                href?: string;
+                _type: "link";
+                _key: string;
+              }>;
+              level?: number;
+              _type: "block";
+              _key: string;
+            }>;
+            _type: "question";
+            _key: string;
+          }>;
+        }
+      | {
+          _key: string;
+          _type: "contentHighlight";
+          heading?: string;
+          body: Array<{
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?:
+              "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }>;
+          kind: "announcement" | "information" | "reminder";
+        }
+      | {
+          _key: string;
+          _type: "contentImage";
+          asset: {
+            _id: string;
+            metadata: {
+              dimensions: SanityImageDimensions | null;
+            } | null;
+          };
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt: string;
+          caption?: string;
+        }
+      | {
+          _key: string;
+          _type: "contentMap";
+          title: string;
+          address: string;
+        }
+      | {
+          _key: string;
+          _type: "contentSection";
+          heading: string;
+          body: Array<{
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?:
+              "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }>;
+          tone: "peach" | "plain" | "sage";
+        }
+      | {
+          _key: string;
+          _type: "contentTextImage";
+          heading?: string;
+          body: Array<{
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?:
+              "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }>;
+          image: {
+            _type: "contentImage";
+            asset: {
+              _id: string;
+              metadata: {
+                dimensions: SanityImageDimensions | null;
+              } | null;
+            };
+            media?: unknown;
+            hotspot?: SanityImageHotspot;
+            crop?: SanityImageCrop;
+            alt: string;
+            caption?: string;
+          };
+          imagePosition: "left" | "right";
+        }
+      | {
+          _key: string;
+          _type: "contentVideo";
+          title: string;
+          url: string;
+        }
+    > | null;
+  }> | null;
 } | null;
 
 // Source: ../pwr-website/sanity/lib/queries.ts
 // Variable: pageArticleQuery
-// Query: *[_type == "article" && _id == $id][0] {    title, summary, body  }
+// Query: *[_type == "article" && _id == $id][0] {    eyebrow, title, summary, seo {description, image {..., asset->{_id, metadata {dimensions}}}}, body [] {  ...,  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},  _type == "contentCards" => {cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}},  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}},    eventCalendar {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}},    eventSections[] {_key, heading, introduction, category, cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}}  }
 export type PageArticleQueryResult = {
+  eyebrow: string | null;
   title: string;
   summary: string | null;
-  body: Array<{
+  seo: {
+    description: string | null;
+    image: {
+      asset: {
+        _id: string;
+        metadata: {
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    } | null;
+  } | null;
+  body: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | {
+        _key: string;
+        _type: "contentCalendar";
+        title: string;
+        calendar: string;
+        view: "month" | "schedule";
+      }
+    | {
+        _key: string;
+        _type: "contentCards";
+        heading?: string;
+        cards: Array<{
+          _key: string;
+          title: string;
+          description: string;
+          linkText: string;
+          link: {
+            kind: "existing" | "external" | "page";
+            existing:
+              | "/"
+              | "/about"
+              | "/beginners"
+              | "/events"
+              | "/explore/club-documents"
+              | "/explore/kit-and-perks"
+              | "/explore/member-information"
+              | "/explore/records-and-awards"
+              | "/explore/safety-and-guidance"
+              | "/join"
+              | "/knowledge-base"
+              | "/petts-wood-10k"
+              | "/weekly-runs"
+              | null;
+            url: string | null;
+            target:
+              | {
+                  _id: string;
+                  _type: "aboutPage";
+                  slug: null;
+                }
+              | {
+                  _id: string;
+                  _type: "article";
+                  slug: string;
+                }
+              | {
+                  _id: string;
+                  _type: "beginnersPage";
+                  slug: null;
+                }
+              | {
+                  _id: string;
+                  _type: "homePage";
+                  slug: null;
+                }
+              | {
+                  _id: string;
+                  _type: "joiningPage";
+                  slug: null;
+                }
+              | {
+                  _id: string;
+                  _type: "knowledgeBasePage";
+                  slug: null;
+                }
+              | {
+                  _id: string;
+                  _type: "sectionPage";
+                  slug: null;
+                }
+              | {
+                  _id: string;
+                  _type: "sitePage";
+                  slug: string;
+                }
+              | {
+                  _id: string;
+                  _type: "weeklyRunsPage";
+                  slug: null;
+                }
+              | null;
+          };
+          image: {
+            _type: "contentImage";
+            asset: {
+              _id: string;
+              metadata: {
+                dimensions: SanityImageDimensions | null;
+              } | null;
+            };
+            media?: unknown;
+            hotspot?: SanityImageHotspot;
+            crop?: SanityImageCrop;
+            alt: string;
+            caption?: string;
+          } | null;
+        }>;
+      }
+    | {
+        _key: string;
+        _type: "contentDownload";
+        title: string;
+        description?: string;
+        file: {
+          asset: {
+            url: string;
+            originalFilename: string | null;
+            size: number;
+          };
+        };
+      }
+    | {
+        _key: string;
+        _type: "contentFaqs";
+        heading?: string;
+        questions: Array<{
+          question: string;
+          answer: Array<{
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?:
+              "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }>;
+          _type: "question";
+          _key: string;
+        }>;
+      }
+    | {
+        _key: string;
+        _type: "contentHighlight";
+        heading?: string;
+        body: Array<{
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?:
+            "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }>;
+        kind: "announcement" | "information" | "reminder";
+      }
+    | {
+        _key: string;
+        _type: "contentImage";
+        asset: {
+          _id: string;
+          metadata: {
+            dimensions: SanityImageDimensions | null;
+          } | null;
+        };
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        alt: string;
+        caption?: string;
+      }
+    | {
+        _key: string;
+        _type: "contentMap";
+        title: string;
+        address: string;
+      }
+    | {
+        _key: string;
+        _type: "contentSection";
+        heading: string;
+        body: Array<{
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?:
+            "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }>;
+        tone: "peach" | "plain" | "sage";
+      }
+    | {
+        _key: string;
+        _type: "contentTextImage";
+        heading?: string;
+        body: Array<{
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?:
+            "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }>;
+        image: {
+          _type: "contentImage";
+          asset: {
+            _id: string;
+            metadata: {
+              dimensions: SanityImageDimensions | null;
+            } | null;
+          };
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt: string;
+          caption?: string;
+        };
+        imagePosition: "left" | "right";
+      }
+    | {
+        _key: string;
+        _type: "contentVideo";
+        title: string;
+        url: string;
+      }
+  >;
+  eventCalendar: {
+    _key: null;
+    title: string;
+    description: string;
+    linkText: string;
+    link: {
+      kind: "existing" | "external" | "page";
+      existing:
+        | "/"
+        | "/about"
+        | "/beginners"
+        | "/events"
+        | "/explore/club-documents"
+        | "/explore/kit-and-perks"
+        | "/explore/member-information"
+        | "/explore/records-and-awards"
+        | "/explore/safety-and-guidance"
+        | "/join"
+        | "/knowledge-base"
+        | "/petts-wood-10k"
+        | "/weekly-runs"
+        | null;
+      url: string | null;
+      target:
+        | {
+            _id: string;
+            _type: "aboutPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "article";
+            slug: string;
+          }
+        | {
+            _id: string;
+            _type: "beginnersPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "homePage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "joiningPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "knowledgeBasePage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "sectionPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "sitePage";
+            slug: string;
+          }
+        | {
+            _id: string;
+            _type: "weeklyRunsPage";
+            slug: null;
+          }
+        | null;
+    };
+    image: {
+      _type: "contentImage";
+      asset: {
+        _id: string;
+        metadata: {
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      };
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      alt: string;
+      caption?: string;
+    } | null;
+  } | null;
+  eventSections: Array<{
+    _key: string;
+    heading: string;
+    introduction: string | null;
+    category: "club" | "external";
+    cards: Array<{
+      _key: string;
+      title: string;
+      description: string;
+      linkText: string;
+      link: {
+        kind: "existing" | "external" | "page";
+        existing:
+          | "/"
+          | "/about"
+          | "/beginners"
+          | "/events"
+          | "/explore/club-documents"
+          | "/explore/kit-and-perks"
+          | "/explore/member-information"
+          | "/explore/records-and-awards"
+          | "/explore/safety-and-guidance"
+          | "/join"
+          | "/knowledge-base"
+          | "/petts-wood-10k"
+          | "/weekly-runs"
+          | null;
+        url: string | null;
+        target:
+          | {
+              _id: string;
+              _type: "aboutPage";
+              slug: null;
+            }
+          | {
+              _id: string;
+              _type: "article";
+              slug: string;
+            }
+          | {
+              _id: string;
+              _type: "beginnersPage";
+              slug: null;
+            }
+          | {
+              _id: string;
+              _type: "homePage";
+              slug: null;
+            }
+          | {
+              _id: string;
+              _type: "joiningPage";
+              slug: null;
+            }
+          | {
+              _id: string;
+              _type: "knowledgeBasePage";
+              slug: null;
+            }
+          | {
+              _id: string;
+              _type: "sectionPage";
+              slug: null;
+            }
+          | {
+              _id: string;
+              _type: "sitePage";
+              slug: string;
+            }
+          | {
+              _id: string;
+              _type: "weeklyRunsPage";
+              slug: null;
+            }
+          | null;
+      };
+      image: {
+        _type: "contentImage";
+        asset: {
+          _id: string;
+          metadata: {
+            dimensions: SanityImageDimensions | null;
+          } | null;
+        };
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        alt: string;
+        caption?: string;
+      } | null;
+    }>;
+  }> | null;
+} | null;
+
+// Source: ../pwr-website/sanity/lib/queries.ts
+// Variable: siteNavigationQuery
+// Query: *[_id == "siteNavigation" && _type == "siteNavigation"][0] {    items[] {_key, label, kind, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}},      links[] {_key, label, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}}},    footerLinks[] {_key, label, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}}  }
+export type SiteNavigationQueryResult = {
+  items: Array<{
+    _key: string;
+    label: string;
+    kind: "group" | "link";
+    link: {
+      kind: "existing" | "external" | "page";
+      existing:
+        | "/"
+        | "/about"
+        | "/beginners"
+        | "/events"
+        | "/explore/club-documents"
+        | "/explore/kit-and-perks"
+        | "/explore/member-information"
+        | "/explore/records-and-awards"
+        | "/explore/safety-and-guidance"
+        | "/join"
+        | "/knowledge-base"
+        | "/petts-wood-10k"
+        | "/weekly-runs"
+        | null;
+      url: string | null;
+      target:
+        | {
+            _id: string;
+            _type: "aboutPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "article";
+            slug: string;
+          }
+        | {
+            _id: string;
+            _type: "beginnersPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "homePage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "joiningPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "knowledgeBasePage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "sectionPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "sitePage";
+            slug: string;
+          }
+        | {
+            _id: string;
+            _type: "weeklyRunsPage";
+            slug: null;
+          }
+        | null;
+    } | null;
+    links: Array<{
+      _key: string;
+      label: string;
+      link: {
+        kind: "existing" | "external" | "page";
+        existing:
+          | "/"
+          | "/about"
+          | "/beginners"
+          | "/events"
+          | "/explore/club-documents"
+          | "/explore/kit-and-perks"
+          | "/explore/member-information"
+          | "/explore/records-and-awards"
+          | "/explore/safety-and-guidance"
+          | "/join"
+          | "/knowledge-base"
+          | "/petts-wood-10k"
+          | "/weekly-runs"
+          | null;
+        url: string | null;
+        target:
+          | {
+              _id: string;
+              _type: "aboutPage";
+              slug: null;
+            }
+          | {
+              _id: string;
+              _type: "article";
+              slug: string;
+            }
+          | {
+              _id: string;
+              _type: "beginnersPage";
+              slug: null;
+            }
+          | {
+              _id: string;
+              _type: "homePage";
+              slug: null;
+            }
+          | {
+              _id: string;
+              _type: "joiningPage";
+              slug: null;
+            }
+          | {
+              _id: string;
+              _type: "knowledgeBasePage";
+              slug: null;
+            }
+          | {
+              _id: string;
+              _type: "sectionPage";
+              slug: null;
+            }
+          | {
+              _id: string;
+              _type: "sitePage";
+              slug: string;
+            }
+          | {
+              _id: string;
+              _type: "weeklyRunsPage";
+              slug: null;
+            }
+          | null;
+      };
+    }> | null;
+  }>;
+  footerLinks: Array<{
+    _key: string;
+    label: string;
+    link: {
+      kind: "existing" | "external" | "page";
+      existing:
+        | "/"
+        | "/about"
+        | "/beginners"
+        | "/events"
+        | "/explore/club-documents"
+        | "/explore/kit-and-perks"
+        | "/explore/member-information"
+        | "/explore/records-and-awards"
+        | "/explore/safety-and-guidance"
+        | "/join"
+        | "/knowledge-base"
+        | "/petts-wood-10k"
+        | "/weekly-runs"
+        | null;
+      url: string | null;
+      target:
+        | {
+            _id: string;
+            _type: "aboutPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "article";
+            slug: string;
+          }
+        | {
+            _id: string;
+            _type: "beginnersPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "homePage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "joiningPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "knowledgeBasePage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "sectionPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "sitePage";
+            slug: string;
+          }
+        | {
+            _id: string;
+            _type: "weeklyRunsPage";
+            slug: null;
+          }
+        | null;
+    };
+  }>;
+} | null;
+
+// Source: ../pwr-website/sanity/lib/queries.ts
+// Variable: sitePageQuery
+// Query: *[_type == "sitePage" && (slug.current == $slug || $slug in previousSlugs)] {    _id, eyebrow, title, introduction, "slug": slug.current, seo {description, image {..., asset->{_id, metadata {dimensions}}}},    body [] {  ...,  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},  _type == "contentCards" => {cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}},  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}}  }
+export type SitePageQueryResult = Array<{
+  _id: string;
+  eyebrow: string | null;
+  title: string;
+  introduction: string | null;
+  slug: string;
+  seo: {
+    description: string | null;
+    image: {
+      asset: {
+        _id: string;
+        metadata: {
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    } | null;
+  } | null;
+  body: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | {
+        _key: string;
+        _type: "contentCalendar";
+        title: string;
+        calendar: string;
+        view: "month" | "schedule";
+      }
+    | {
+        _key: string;
+        _type: "contentCards";
+        heading?: string;
+        cards: Array<{
+          _key: string;
+          title: string;
+          description: string;
+          linkText: string;
+          link: {
+            kind: "existing" | "external" | "page";
+            existing:
+              | "/"
+              | "/about"
+              | "/beginners"
+              | "/events"
+              | "/explore/club-documents"
+              | "/explore/kit-and-perks"
+              | "/explore/member-information"
+              | "/explore/records-and-awards"
+              | "/explore/safety-and-guidance"
+              | "/join"
+              | "/knowledge-base"
+              | "/petts-wood-10k"
+              | "/weekly-runs"
+              | null;
+            url: string | null;
+            target:
+              | {
+                  _id: string;
+                  _type: "aboutPage";
+                  slug: null;
+                }
+              | {
+                  _id: string;
+                  _type: "article";
+                  slug: string;
+                }
+              | {
+                  _id: string;
+                  _type: "beginnersPage";
+                  slug: null;
+                }
+              | {
+                  _id: string;
+                  _type: "homePage";
+                  slug: null;
+                }
+              | {
+                  _id: string;
+                  _type: "joiningPage";
+                  slug: null;
+                }
+              | {
+                  _id: string;
+                  _type: "knowledgeBasePage";
+                  slug: null;
+                }
+              | {
+                  _id: string;
+                  _type: "sectionPage";
+                  slug: null;
+                }
+              | {
+                  _id: string;
+                  _type: "sitePage";
+                  slug: string;
+                }
+              | {
+                  _id: string;
+                  _type: "weeklyRunsPage";
+                  slug: null;
+                }
+              | null;
+          };
+          image: {
+            _type: "contentImage";
+            asset: {
+              _id: string;
+              metadata: {
+                dimensions: SanityImageDimensions | null;
+              } | null;
+            };
+            media?: unknown;
+            hotspot?: SanityImageHotspot;
+            crop?: SanityImageCrop;
+            alt: string;
+            caption?: string;
+          } | null;
+        }>;
+      }
+    | {
+        _key: string;
+        _type: "contentDownload";
+        title: string;
+        description?: string;
+        file: {
+          asset: {
+            url: string;
+            originalFilename: string | null;
+            size: number;
+          };
+        };
+      }
+    | {
+        _key: string;
+        _type: "contentFaqs";
+        heading?: string;
+        questions: Array<{
+          question: string;
+          answer: Array<{
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?:
+              "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }>;
+          _type: "question";
+          _key: string;
+        }>;
+      }
+    | {
+        _key: string;
+        _type: "contentHighlight";
+        heading?: string;
+        body: Array<{
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?:
+            "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }>;
+        kind: "announcement" | "information" | "reminder";
+      }
+    | {
+        _key: string;
+        _type: "contentImage";
+        asset: {
+          _id: string;
+          metadata: {
+            dimensions: SanityImageDimensions | null;
+          } | null;
+        };
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        alt: string;
+        caption?: string;
+      }
+    | {
+        _key: string;
+        _type: "contentMap";
+        title: string;
+        address: string;
+      }
+    | {
+        _key: string;
+        _type: "contentSection";
+        heading: string;
+        body: Array<{
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?:
+            "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }>;
+        tone: "peach" | "plain" | "sage";
+      }
+    | {
+        _key: string;
+        _type: "contentTextImage";
+        heading?: string;
+        body: Array<{
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?:
+            "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }>;
+        image: {
+          _type: "contentImage";
+          asset: {
+            _id: string;
+            metadata: {
+              dimensions: SanityImageDimensions | null;
+            } | null;
+          };
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt: string;
+          caption?: string;
+        };
+        imagePosition: "left" | "right";
+      }
+    | {
+        _key: string;
+        _type: "contentVideo";
+        title: string;
+        url: string;
+      }
+  >;
+}>;
+
+// Source: ../pwr-website/sanity/lib/queries.ts
+// Variable: searchSitePagesQuery
+// Query: *[_type == "sitePage" && defined(slug.current)] {    _id, title, introduction, "slug": slug.current, "bodyText": pt::text(body),    "contentText": body [] {  title, heading, alt, caption, description, address, "text": pt::text(body),  image {alt, caption},  cards[] {title, description, linkText},  questions[] {question, "answer": pt::text(answer)}}  }
+export type SearchSitePagesQueryResult = Array<{
+  _id: string;
+  title: string;
+  introduction: string | null;
+  slug: string;
+  bodyText: string;
+  contentText: Array<
+    | {
+        title: null;
+        heading: string | null;
+        alt: null;
+        caption: null;
+        description: null;
+        address: null;
+        text: string;
+        image: null;
+        cards: Array<{
+          title: string;
+          description: string;
+          linkText: string;
+        }>;
+        questions: null;
+      }
+    | {
+        title: null;
+        heading: null;
+        alt: null;
+        caption: null;
+        description: null;
+        address: null;
+        text: string;
+        image: null;
+        cards: null;
+        questions: null;
+      }
+    | {
+        title: string;
+        heading: null;
+        alt: null;
+        caption: null;
+        description: null;
+        address: null;
+        text: string;
+        image: null;
+        cards: null;
+        questions: null;
+      }
+    | {
+        title: null;
+        heading: string;
+        alt: null;
+        caption: null;
+        description: null;
+        address: null;
+        text: string;
+        image: null;
+        cards: null;
+        questions: null;
+      }
+    | {
+        title: null;
+        heading: string | null;
+        alt: null;
+        caption: null;
+        description: null;
+        address: null;
+        text: string;
+        image: null;
+        cards: null;
+        questions: Array<{
+          question: string;
+          answer: string;
+        }>;
+      }
+    | {
+        title: null;
+        heading: string | null;
+        alt: null;
+        caption: null;
+        description: null;
+        address: null;
+        text: string;
+        image: null;
+        cards: null;
+        questions: null;
+      }
+    | {
+        title: null;
+        heading: string | null;
+        alt: null;
+        caption: null;
+        description: null;
+        address: null;
+        text: string;
+        image: {
+          alt: string;
+          caption: string | null;
+        };
+        cards: null;
+        questions: null;
+      }
+    | {
+        title: string;
+        heading: null;
+        alt: null;
+        caption: null;
+        description: string | null;
+        address: null;
+        text: string;
+        image: null;
+        cards: null;
+        questions: null;
+      }
+    | {
+        title: null;
+        heading: null;
+        alt: string;
+        caption: string | null;
+        description: null;
+        address: null;
+        text: string;
+        image: null;
+        cards: null;
+        questions: null;
+      }
+    | {
+        title: string;
+        heading: null;
+        alt: null;
+        caption: null;
+        description: null;
+        address: string;
+        text: string;
+        image: null;
+        cards: null;
+        questions: null;
+      }
+  >;
+}>;
+
+// Source: ../pwr-website/sanity/lib/queries.ts
+// Variable: clubInfoPageQuery
+// Query: *[_id == $id && _type in ["weeklyRunsPage", "joiningPage"]][0] {    pageTitle, eyebrow, headingFirst, headingHighlight, introduction,    mainEyebrow, mainHeading, mainBody, primaryLink, secondaryBody,    asideEyebrow, asideHeading, asideBody,    cardsEyebrow, cardsHeading, cardsIntroduction, cards, moreLink, seo {description, image {..., asset->{_id, metadata {dimensions}}}}  }
+export type ClubInfoPageQueryResult = {
+  pageTitle: string;
+  eyebrow: string;
+  headingFirst: string;
+  headingHighlight: string;
+  introduction: string;
+  mainEyebrow: string;
+  mainHeading: string;
+  mainBody: Array<{
     children?: Array<{
       marks?: Array<string>;
       text?: string;
@@ -359,16 +5511,620 @@ export type PageArticleQueryResult = {
     _type: "block";
     _key: string;
   }>;
+  primaryLink: PrimaryLink;
+  secondaryBody: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }> | null;
+  asideEyebrow: string;
+  asideHeading: string;
+  asideBody: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  cardsEyebrow: string | null;
+  cardsHeading: string | null;
+  cardsIntroduction: string | null;
+  cards: Array<{
+    title: string;
+    text: string;
+    _key: string;
+  }> | null;
+  moreLink: MoreLink | null;
+  seo: {
+    description: string | null;
+    image: {
+      asset: {
+        _id: string;
+        metadata: {
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    } | null;
+  } | null;
+} | null;
+
+// Source: ../pwr-website/sanity/lib/queries.ts
+// Variable: clubContactsQuery
+// Query: *[_id == "clubContacts" && _type == "clubContacts"][0] {    membershipRole, membershipEmail, trialEmailSubject, additionalContacts  }
+export type ClubContactsQueryResult = {
+  membershipRole: string;
+  membershipEmail: string;
+  trialEmailSubject: string;
+  additionalContacts: Array<{
+    role: string;
+    name?: string;
+    email: string;
+    _key: string;
+  }> | null;
+} | null;
+
+// Source: ../pwr-website/sanity/lib/queries.ts
+// Variable: sectionedClubPageQuery
+// Query: *[_id == $id && _type in ["beginnersPage", "aboutPage"]][0] {    _type, pageTitle, hero, course, preparation, information, story, contact, seo {description, image {..., asset->{_id, metadata {dimensions}}}}  }
+export type SectionedClubPageQueryResult =
+  | {
+      _type: "aboutPage";
+      pageTitle: string;
+      hero: {
+        eyebrow: string;
+        headingFirst: string;
+        headingHighlight: string;
+        introduction: string;
+      };
+      course: null;
+      preparation: null;
+      information: null;
+      story: {
+        eyebrow: string;
+        heading: string;
+        body: Array<{
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?:
+            "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }>;
+        button: {
+          label: string;
+          href: string;
+        };
+      };
+      contact: {
+        eyebrow: string;
+        heading: string;
+        beforeEmail: string;
+        afterEmail?: string;
+        link: {
+          label: string;
+          href: string;
+        };
+      };
+      seo: {
+        description: string | null;
+        image: {
+          asset: {
+            _id: string;
+            metadata: {
+              dimensions: SanityImageDimensions | null;
+            } | null;
+          } | null;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        } | null;
+      } | null;
+    }
+  | {
+      _type: "beginnersPage";
+      pageTitle: string;
+      hero: {
+        eyebrow: string;
+        headingFirst: string;
+        headingHighlight: string;
+        introduction: string;
+      };
+      course: {
+        eyebrow: string;
+        heading: string;
+        body: Array<{
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?:
+            "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }>;
+      };
+      preparation: {
+        heading: string;
+        body: Array<{
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?:
+            "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }>;
+        button: {
+          label: string;
+          href: string;
+        };
+      };
+      information: {
+        eyebrow: string;
+        heading: string;
+        body: Array<{
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?:
+            "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }>;
+        link: {
+          label: string;
+          href: string;
+        };
+      };
+      story: null;
+      contact: null;
+      seo: {
+        description: string | null;
+        image: {
+          asset: {
+            _id: string;
+            metadata: {
+              dimensions: SanityImageDimensions | null;
+            } | null;
+          } | null;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        } | null;
+      } | null;
+    }
+  | null;
+
+// Source: ../pwr-website/sanity/lib/queries.ts
+// Variable: searchSectionedClubPagesQuery
+// Query: *[_id in ["beginnersPage", "aboutPage"] && _type in ["beginnersPage", "aboutPage"]] {    _id, _type, pageTitle, hero,    course {eyebrow, heading, "text": pt::text(body)},    preparation {heading, "text": pt::text(body), button},    information {eyebrow, heading, "text": pt::text(body), link},    story {eyebrow, heading, "text": pt::text(body), button},    contact  }
+export type SearchSectionedClubPagesQueryResult = Array<
+  | {
+      _id: string;
+      _type: "aboutPage";
+      pageTitle: string;
+      hero: {
+        eyebrow: string;
+        headingFirst: string;
+        headingHighlight: string;
+        introduction: string;
+      };
+      course: null;
+      preparation: null;
+      information: null;
+      story: {
+        eyebrow: string;
+        heading: string;
+        text: string;
+        button: {
+          label: string;
+          href: string;
+        };
+      };
+      contact: {
+        eyebrow: string;
+        heading: string;
+        beforeEmail: string;
+        afterEmail?: string;
+        link: {
+          label: string;
+          href: string;
+        };
+      };
+    }
+  | {
+      _id: string;
+      _type: "beginnersPage";
+      pageTitle: string;
+      hero: {
+        eyebrow: string;
+        headingFirst: string;
+        headingHighlight: string;
+        introduction: string;
+      };
+      course: {
+        eyebrow: string;
+        heading: string;
+        text: string;
+      };
+      preparation: {
+        heading: string;
+        text: string;
+        button: {
+          label: string;
+          href: string;
+        };
+      };
+      information: {
+        eyebrow: string;
+        heading: string;
+        text: string;
+        link: {
+          label: string;
+          href: string;
+        };
+      };
+      story: null;
+      contact: null;
+    }
+>;
+
+// Source: ../pwr-website/sanity/lib/queries.ts
+// Variable: searchClubPagesQuery
+// Query: *[_id in ["weeklyRunsPage", "joiningPage"] && _type in ["weeklyRunsPage", "joiningPage"]] {    _id, pageTitle, introduction,    "bodyText": pt::text(mainBody),    "secondaryText": pt::text(secondaryBody),    "asideText": pt::text(asideBody),    headingFirst, headingHighlight, mainHeading, asideHeading,    cardsHeading, cardsIntroduction, cards, primaryLink, moreLink  }
+export type SearchClubPagesQueryResult = Array<{
+  _id: string;
+  pageTitle: string;
+  introduction: string;
+  bodyText: string;
+  secondaryText: string;
+  asideText: string;
+  headingFirst: string;
+  headingHighlight: string;
+  mainHeading: string;
+  asideHeading: string;
+  cardsHeading: string | null;
+  cardsIntroduction: string | null;
+  cards: Array<{
+    title: string;
+    text: string;
+    _key: string;
+  }> | null;
+  primaryLink: PrimaryLink;
+  moreLink: MoreLink | null;
+}>;
+
+// Source: ../pwr-website/sanity/lib/queries.ts
+// Variable: sectionPageQuery
+// Query: *[_id == $id && _type == "sectionPage"][0] {    eyebrow, title, introduction, seo {description, image {..., asset->{_id, metadata {dimensions}}}},    cards[] {_key, title, description, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}}  }
+export type SectionPageQueryResult = {
+  eyebrow: string | null;
+  title: string;
+  introduction: string;
+  seo: {
+    description: string | null;
+    image: {
+      asset: {
+        _id: string;
+        metadata: {
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    } | null;
+  } | null;
+  cards: Array<{
+    _key: string;
+    title: string;
+    description: string | null;
+    link: {
+      kind: "existing" | "external" | "page";
+      existing:
+        | "/"
+        | "/about"
+        | "/beginners"
+        | "/events"
+        | "/explore/club-documents"
+        | "/explore/kit-and-perks"
+        | "/explore/member-information"
+        | "/explore/records-and-awards"
+        | "/explore/safety-and-guidance"
+        | "/join"
+        | "/knowledge-base"
+        | "/petts-wood-10k"
+        | "/weekly-runs"
+        | null;
+      url: string | null;
+      target:
+        | {
+            _id: string;
+            _type: "aboutPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "article";
+            slug: string;
+          }
+        | {
+            _id: string;
+            _type: "beginnersPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "homePage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "joiningPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "knowledgeBasePage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "sectionPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "sitePage";
+            slug: string;
+          }
+        | {
+            _id: string;
+            _type: "weeklyRunsPage";
+            slug: null;
+          }
+        | null;
+    };
+  }>;
+} | null;
+
+// Source: ../pwr-website/sanity/lib/queries.ts
+// Variable: searchSectionPagesQuery
+// Query: *[_type == "sectionPage"] {_id, title, introduction, cards[] {title, description}}
+export type SearchSectionPagesQueryResult = Array<{
+  _id: string;
+  title: string;
+  introduction: string;
+  cards: Array<{
+    title: string;
+    description: string | null;
+  }>;
+}>;
+
+// Source: ../pwr-website/sanity/lib/queries.ts
+// Variable: knowledgeBasePageQuery
+// Query: *[_id == "knowledgeBasePage" && _type == "knowledgeBasePage"][0] {    eyebrow, headingFirst, headingHighlight, introduction, seo {description, image {..., asset->{_id, metadata {dimensions}}}}  }
+export type KnowledgeBasePageQueryResult = {
+  eyebrow: string;
+  headingFirst: string;
+  headingHighlight: string | null;
+  introduction: string;
+  seo: {
+    description: string | null;
+    image: {
+      asset: {
+        _id: string;
+        metadata: {
+          dimensions: SanityImageDimensions | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    } | null;
+  } | null;
+} | null;
+
+// Source: ../pwr-website/sanity/lib/queries.ts
+// Variable: siteFooterQuery
+// Query: *[_id == "siteFooter" && _type == "siteFooter"][0] {    linksHeading, contactHeading, slogan, meetingPlace, meetingArea, mapUrl, closingLine  }
+export type SiteFooterQueryResult = {
+  linksHeading: string;
+  contactHeading: string;
+  slogan: string;
+  meetingPlace: string;
+  meetingArea: string;
+  mapUrl: string;
+  closingLine: string | null;
+} | null;
+
+// Source: ../pwr-website/sanity/lib/queries.ts
+// Variable: siteDetailsQuery
+// Query: *[_id == "siteDetails" && _type == "siteDetails"][0] {    clubName, nameFirstLine, nameSecondLine, homeTitle, description, pageLabel, articleLabel,    logo {..., asset->{_id, metadata {dimensions}}},    joinButton {label, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}}  }
+export type SiteDetailsQueryResult = {
+  clubName: string;
+  nameFirstLine: string;
+  nameSecondLine: string;
+  homeTitle: string;
+  description: string;
+  pageLabel: string;
+  articleLabel: string;
+  logo: {
+    asset: {
+      _id: string;
+      metadata: {
+        dimensions: SanityImageDimensions | null;
+      } | null;
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+  joinButton: {
+    label: string;
+    link: {
+      kind: "existing" | "external" | "page";
+      existing:
+        | "/"
+        | "/about"
+        | "/beginners"
+        | "/events"
+        | "/explore/club-documents"
+        | "/explore/kit-and-perks"
+        | "/explore/member-information"
+        | "/explore/records-and-awards"
+        | "/explore/safety-and-guidance"
+        | "/join"
+        | "/knowledge-base"
+        | "/petts-wood-10k"
+        | "/weekly-runs"
+        | null;
+      url: string | null;
+      target:
+        | {
+            _id: string;
+            _type: "aboutPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "article";
+            slug: string;
+          }
+        | {
+            _id: string;
+            _type: "beginnersPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "homePage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "joiningPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "knowledgeBasePage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "sectionPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "sitePage";
+            slug: string;
+          }
+        | {
+            _id: string;
+            _type: "weeklyRunsPage";
+            slug: null;
+          }
+        | null;
+    };
+  };
 } | null;
 
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '\n  *[_id == "homePage" && _type == "homePage"][0] {\n    headingFirst, headingHighlight, headingLast, introduction,\n    primaryLinkText, secondaryLinkText,\n    photo { ..., asset->{_id, metadata {dimensions}} },\n    cards[] { _key, title, text, linkText, href }\n  }\n': HomePageQueryResult;
+    '\n  *[_id == "homePage" && _type == "homePage"][0] {\n    headingFirst, headingHighlight, headingLast, introduction,\n    primaryLinkText, "primaryLink": primaryLink {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n},\n    secondaryLinkText, "secondaryLink": secondaryLink {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n},\n    seo {description, image {..., asset->{_id, metadata {dimensions}}}},\n    photo { ..., asset->{_id, metadata {dimensions}} },\n    cards[] { _key, title, text, linkText, href }\n  }\n': HomePageQueryResult;
     '\n  *[_type == "article" && defined(slug.current)] | order(title asc) {\n    _id, title, summary, "slug": slug.current\n  }\n': ArticlesQueryResult;
-    '\n  *[_type == "article" && defined(slug.current)] {\n    _id, title, summary, "slug": slug.current, "bodyText": pt::text(body)\n  }\n': SearchArticlesQueryResult;
-    '\n  *[_type == "article" && slug.current == $slug][0] {\n    title, summary, body\n  }\n': ArticleQueryResult;
-    '\n  *[_type == "article" && _id == $id][0] {\n    title, summary, body\n  }\n': PageArticleQueryResult;
+    '\n  *[_type == "article" && defined(slug.current)] {\n    _id, title, summary, "slug": slug.current,\n    "bodyText": select(count(eventSections) > 0 || count(competitionSections) > 0 || count(reportSections) > 0 || count(recordSections) > 0 => "", pt::text(body)),\n    "contentText": select(count(eventSections) > 0 || count(competitionSections) > 0 || count(reportSections) > 0 || count(recordSections) > 0 => [], body [] {\n  title, heading, alt, caption, description, address, "text": pt::text(body),\n  image {alt, caption},\n  cards[] {title, description, linkText},\n  questions[] {question, "answer": pt::text(answer)}\n}),\n    competitionSections[] {\n      heading, "text": pt::text(body), "contentText": body [] {\n  title, heading, alt, caption, description, address, "text": pt::text(body),\n  image {alt, caption},\n  cards[] {title, description, linkText},\n  questions[] {question, "answer": pt::text(answer)}\n},\n      fixtures[] {round, date, race, "reportText": pt::text(report)},\n      years[] {year, "text": pt::text(body), "contentText": body [] {\n  title, heading, alt, caption, description, address, "text": pt::text(body),\n  image {alt, caption},\n  cards[] {title, description, linkText},\n  questions[] {question, "answer": pt::text(answer)}\n}},\n      "trailingText": pt::text(trailingBody), "trailingContent": trailingBody [] {\n  title, heading, alt, caption, description, address, "text": pt::text(body),\n  image {alt, caption},\n  cards[] {title, description, linkText},\n  questions[] {question, "answer": pt::text(answer)}\n}\n    },\n    reportSections[] {heading, year, "text": pt::text(body), "contentText": body [] {\n  title, heading, alt, caption, description, address, "text": pt::text(body),\n  image {alt, caption},\n  cards[] {title, description, linkText},\n  questions[] {question, "answer": pt::text(answer)}\n}},\n    recordSections[] {\n      heading, "text": pt::text(body), "contentText": body [] {\n  title, heading, alt, caption, description, address, "text": pt::text(body),\n  image {alt, caption},\n  cards[] {title, description, linkText},\n  questions[] {question, "answer": pt::text(answer)}\n},\n      results[] {category, name, result, event, date}, selections[] {name, event, competition, date}\n    },\n    eventCalendar {title, description, linkText},\n    eventSections[] {heading, introduction, cards[] {title, description, linkText}}\n  }\n': SearchArticlesQueryResult;
+    '\n  *[_type == "article" && (slug.current == $slug || $slug in previousSlugs)] | order((slug.current == $slug) desc)[0] {\n    _id, "slug": slug.current, layout, eyebrow, competitionName, title, summary, seo {description, image {..., asset->{_id, metadata {dimensions}}}}, body [] {\n  ...,\n  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},\n  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},\n  _type == "contentCards" => {cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}},\n  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}\n}, mapAddress, mapDirectionsUrl,\n    competitionSections[] {\n      ..., body [] {\n  ...,\n  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},\n  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},\n  _type == "contentCards" => {cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}},\n  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}\n}, fixtures[] {..., report},\n      years[] {..., body [] {\n  ...,\n  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},\n  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},\n  _type == "contentCards" => {cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}},\n  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}\n}}, trailingBody [] {\n  ...,\n  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},\n  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},\n  _type == "contentCards" => {cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}},\n  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}\n}\n    },\n    reportSections[] {..., body [] {\n  ...,\n  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},\n  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},\n  _type == "contentCards" => {cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}},\n  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}\n}},\n    recordSections[] {..., body [] {\n  ...,\n  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},\n  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},\n  _type == "contentCards" => {cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}},\n  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}\n}}\n  }\n': ArticleQueryResult;
+    '\n  *[_type == "article" && _id == $id][0] {\n    eyebrow, title, summary, seo {description, image {..., asset->{_id, metadata {dimensions}}}}, body [] {\n  ...,\n  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},\n  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},\n  _type == "contentCards" => {cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}},\n  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}\n},\n    eventCalendar {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n},\n    eventSections[] {_key, heading, introduction, category, cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}}\n  }\n': PageArticleQueryResult;
+    '\n  *[_id == "siteNavigation" && _type == "siteNavigation"][0] {\n    items[] {_key, label, kind, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n},\n      links[] {_key, label, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}}},\n    footerLinks[] {_key, label, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}}\n  }\n': SiteNavigationQueryResult;
+    '\n  *[_type == "sitePage" && (slug.current == $slug || $slug in previousSlugs)] {\n    _id, eyebrow, title, introduction, "slug": slug.current, seo {description, image {..., asset->{_id, metadata {dimensions}}}},\n    body [] {\n  ...,\n  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},\n  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},\n  _type == "contentCards" => {cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}},\n  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}\n}\n  }\n': SitePageQueryResult;
+    '\n  *[_type == "sitePage" && defined(slug.current)] {\n    _id, title, introduction, "slug": slug.current, "bodyText": pt::text(body),\n    "contentText": body [] {\n  title, heading, alt, caption, description, address, "text": pt::text(body),\n  image {alt, caption},\n  cards[] {title, description, linkText},\n  questions[] {question, "answer": pt::text(answer)}\n}\n  }\n': SearchSitePagesQueryResult;
+    '\n  *[_id == $id && _type in ["weeklyRunsPage", "joiningPage"]][0] {\n    pageTitle, eyebrow, headingFirst, headingHighlight, introduction,\n    mainEyebrow, mainHeading, mainBody, primaryLink, secondaryBody,\n    asideEyebrow, asideHeading, asideBody,\n    cardsEyebrow, cardsHeading, cardsIntroduction, cards, moreLink, seo {description, image {..., asset->{_id, metadata {dimensions}}}}\n  }\n': ClubInfoPageQueryResult;
+    '\n  *[_id == "clubContacts" && _type == "clubContacts"][0] {\n    membershipRole, membershipEmail, trialEmailSubject, additionalContacts\n  }\n': ClubContactsQueryResult;
+    '\n  *[_id == $id && _type in ["beginnersPage", "aboutPage"]][0] {\n    _type, pageTitle, hero, course, preparation, information, story, contact, seo {description, image {..., asset->{_id, metadata {dimensions}}}}\n  }\n': SectionedClubPageQueryResult;
+    '\n  *[_id in ["beginnersPage", "aboutPage"] && _type in ["beginnersPage", "aboutPage"]] {\n    _id, _type, pageTitle, hero,\n    course {eyebrow, heading, "text": pt::text(body)},\n    preparation {heading, "text": pt::text(body), button},\n    information {eyebrow, heading, "text": pt::text(body), link},\n    story {eyebrow, heading, "text": pt::text(body), button},\n    contact\n  }\n': SearchSectionedClubPagesQueryResult;
+    '\n  *[_id in ["weeklyRunsPage", "joiningPage"] && _type in ["weeklyRunsPage", "joiningPage"]] {\n    _id, pageTitle, introduction,\n    "bodyText": pt::text(mainBody),\n    "secondaryText": pt::text(secondaryBody),\n    "asideText": pt::text(asideBody),\n    headingFirst, headingHighlight, mainHeading, asideHeading,\n    cardsHeading, cardsIntroduction, cards, primaryLink, moreLink\n  }\n': SearchClubPagesQueryResult;
+    '\n  *[_id == $id && _type == "sectionPage"][0] {\n    eyebrow, title, introduction, seo {description, image {..., asset->{_id, metadata {dimensions}}}},\n    cards[] {_key, title, description, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}}\n  }\n': SectionPageQueryResult;
+    '\n  *[_type == "sectionPage"] {_id, title, introduction, cards[] {title, description}}\n': SearchSectionPagesQueryResult;
+    '\n  *[_id == "knowledgeBasePage" && _type == "knowledgeBasePage"][0] {\n    eyebrow, headingFirst, headingHighlight, introduction, seo {description, image {..., asset->{_id, metadata {dimensions}}}}\n  }\n': KnowledgeBasePageQueryResult;
+    '\n  *[_id == "siteFooter" && _type == "siteFooter"][0] {\n    linksHeading, contactHeading, slogan, meetingPlace, meetingArea, mapUrl, closingLine\n  }\n': SiteFooterQueryResult;
+    '\n  *[_id == "siteDetails" && _type == "siteDetails"][0] {\n    clubName, nameFirstLine, nameSecondLine, homeTitle, description, pageLabel, articleLabel,\n    logo {..., asset->{_id, metadata {dimensions}}},\n    joinButton {label, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}}\n  }\n': SiteDetailsQueryResult;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

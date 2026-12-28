@@ -1,10 +1,5 @@
 import type { NextConfig } from "next";
-import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import { dataset, projectId } from "./sanity/env";
-
-if (process.env.NODE_ENV === "development") {
-  initOpenNextCloudflareForDev();
-}
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -13,8 +8,24 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [{
+      source: "/knowledge-base/welcome-to-pwr",
+      destination: "/about",
+      permanent: true,
+    }, {
+      source: "/explore/leagues",
+      destination: "/events",
+      permanent: true,
+    }, {
+      source: "/explore/club-races",
+      destination: "/events",
+      permanent: true,
+    }, {
+      source: "/knowledge-base/member-events",
+      destination: "/events",
+      permanent: true,
+    }, {
       source: "/knowledge-base/events-and-petts-wood-10k",
-      destination: "/knowledge-base/member-events",
+      destination: "/events",
       permanent: true,
     }];
   },
