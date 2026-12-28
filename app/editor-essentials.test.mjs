@@ -14,6 +14,7 @@ import { awardTimetable, groupClubAwards, groupClubRecords, splitAwardCategories
 const require = createRequire(import.meta.url);
 const cache = new Map();
 let sectionedPageData = null;
+const site = { clubName: "Test Runners", nameFirstLine: "Test", nameSecondLine: "Runners", description: "A friendly club." };
 function load(path) {
   if (cache.has(path)) return cache.get(path);
   const exports = {};
@@ -24,7 +25,7 @@ function load(path) {
     exports, URL, URLSearchParams,
     require: (name) => name === "next/image"
       ? { default: (props) => createElement("img", { src: props.src, alt: props.alt, width: props.width, height: props.height }) }
-      : name === "sanity" ? { defineType: (value) => value, defineField: (value) => value, defineArrayMember: (value) => value }
+      : name === "sanity" ? { setIfMissing: (value) => ({ setIfMissing: value }), insert: (items, position, path) => ({ insert: items, position, path }), unset: (path) => ({ unset: path }), defineType: (value) => value, defineField: (value) => value, defineArrayMember: (value) => value }
       : name === "./editorContent" && path.includes("studio-pwr-website") ? load("../../studio-pwr-website/schemaTypes/editorContent.ts")
       : name === "next-sanity" && path.endsWith("queries.ts") ? { defineQuery: (value) => value }
       : name === "@/sanity/lib/image"
@@ -42,6 +43,11 @@ function load(path) {
       : name.endsWith("explore/section-pages") ? load("./explore/section-pages.ts")
       : name.endsWith("app/embed-links") ? load("./embed-links.ts")
       : name === "@/app/page-metadata" ? load("./page-metadata.ts")
+      : name === "./addresses" || name === "./siteDetails" ? load(`../../studio-pwr-website/schemaTypes/${name.slice(2)}.ts`)
+      : name === "./previous-addresses-input" ? load("../../studio-pwr-website/schemaTypes/previous-addresses-input.ts")
+      : name === "react" && path.includes("studio-pwr-website") ? { useEffect: () => {} }
+      : name === "@/app/site-details" ? { getSiteDetails: async () => site }
+      : name === "./PageLabel" ? { PageLabel: () => null }
       : name === "./CmsNavigation" ? { FooterNavigation: () => null }
       : name === "../pwr-website/app/content-links" ? load("./content-links.ts")
       : name === "rxjs" && path.includes("studio-pwr-website")
@@ -57,11 +63,12 @@ const { selectSitePage } = load("./pages/[slug]/select-site-page.ts");
 const { EditorContent, ContentImage } = load("./components/EditorContent.tsx");
 const { StructuredEvents } = load("./components/StructuredEvents.tsx");
 const { StructuredCompetition, StructuredReports } = load("./knowledge-base/[slug]/StructuredArticles.tsx");
-const { ClubRecordsArticle, ClubAwardsArticle } = load("./knowledge-base/[slug]/RecognitionArticle.tsx");
+const { addressPatches } = load("../../studio-pwr-website/schemaTypes/previous-addresses-input.ts");
+const { ClubRecordsArticle, ClubAwardsArticle, StructuredRecords } = load("./knowledge-base/[slug]/RecognitionArticle.tsx");
 const { SectionedPageContent, sectionedPageMetadata } = load("./components/SanitySectionedPage.tsx");
 const { buildNavigationFolders, navigationStructure, navigationStructureQuery } = load("../../studio-pwr-website/navigation-structure.ts");
 const { videoEmbedUrl, calendarEmbedUrl } = load("./embed-links.ts");
-const { pageMetadata } = load("./page-metadata.ts");
+const { composeMetadata } = load("./page-metadata.ts");
 const { FooterContent } = load("./components/SiteFooter.tsx");
 const existing = { kind: "existing", existing: "/join" };
 const target = (type, id, slug) => ({ kind: "page", target: { _type: type, _id: id, slug } });
@@ -280,15 +287,24 @@ test("page address validation prevents alias collisions and excludes the documen
   const validate = sitePage.validation({ custom: (fn) => fn });
   let collisions = 0;
   let params;
-  const context = { getClient: () => ({ fetch: async (_query, values) => { params = values; return collisions; } }) };
-  const page = { _id: "drafts.page", slug: { current: "new-name" }, previousSlugs: ["old-name"] };
+  let published = "old-name";
+  const client = { withConfig: () => client, fetch: async (query, values) => {
+    if (query.startsWith("*")) return published;
+    params = values;
+    return collisions;
+  } };
+  const context = { getClient: () => client };
+  const page = { _id: "drafts.page", _type: "sitePage", slug: { current: "new-name" }, previousSlugs: ["old-name"] };
   assert.equal(await validate(page, context), true);
   assert.deepEqual(Array.from(params.ids), ["page", "drafts.page"]);
+  assert.equal(params.type, "sitePage");
   assert.deepEqual(Array.from(params.addresses), ["new-name", "old-name"]);
   collisions = 1;
   assert.match(await validate(page, context), /already used/);
   assert.match(await validate({ ...page, previousSlugs: ["new-name"] }, context), /must be different/);
   assert.match(await validate({ ...page, previousSlugs: ["/pages/old"] }, context), /lowercase words/);
+  published = "forgotten-name";
+  assert.match(await validate(page, context), /Add "forgotten-name" to Previous addresses/);
 });
 
 test("renders rich pages with captions, downloads, published cards and closed FAQ answers", () => {
@@ -525,20 +541,59 @@ test("maps, videos and calendars render titled frames and refuse unrecognised li
 
 test("page descriptions prefer the custom text, fall back to the introduction and add a sharing image", () => {
   const image = { asset: { _id: "image-x" } };
-  const custom = pageMetadata({ title: "Safety", seo: { description: " Run safely. ", image }, fallback: "Introduction" });
+  const custom = composeMetadata({ title: "Safety", seo: { description: " Run safely. ", image }, fallback: "Introduction" }, site);
   assert.equal(custom.description, "Run safely.");
   assert.equal(custom.openGraph.description, "Run safely.");
   assert.equal(custom.openGraph.images.length, 1);
   assert.equal(custom.twitter.card, "summary_large_image");
-  assert.equal(pageMetadata({ title: "Safety", seo: null, fallback: "Two\nlines" }).description, "Two lines");
-  assert.ok(!("description" in pageMetadata({ title: "Safety", seo: null })), "the site-wide description must still apply");
+  assert.equal(composeMetadata({ title: "Safety", seo: null, fallback: "Two\nlines" }, site).description, "Two lines");
+  assert.equal(composeMetadata({ title: "Safety", seo: null }, site).description, site.description);
+  assert.equal(custom.openGraph.siteName, site.clubName);
 });
 
 test("footer wording, meeting place and map link come from Sanity and reject unsafe links", () => {
-  const footer = { slogan: "Run together.", meetingPlace: "The Rec", meetingArea: "Petts Wood", mapUrl: "https://maps.app.goo.gl/abc", closingLine: null };
-  const html = renderToStaticMarkup(createElement(FooterContent, { footer }));
+  const footer = { linksHeading: "Pages", contactHeading: "Write to us", slogan: "Run together.", meetingPlace: "The Rec", meetingArea: "Petts Wood", mapUrl: "https://maps.app.goo.gl/abc", closingLine: null };
+  const html = renderToStaticMarkup(createElement(FooterContent, { site, footer }));
   assert.match(html, /Run together\./);
+  assert.match(html, />Pages<.*>Write to us<.*© Test Runners/s);
   assert.match(html, /href="https:\/\/maps\.app\.goo\.gl\/abc" aria-label="Find The Rec on Google Maps"/);
-  assert.throws(() => renderToStaticMarkup(createElement(FooterContent, { footer: { ...footer, mapUrl: "javascript:alert(1)" } })), /HTTPS/);
-  assert.throws(() => renderToStaticMarkup(createElement(FooterContent, { footer: null })), /could not be found/);
+  assert.throws(() => renderToStaticMarkup(createElement(FooterContent, { site, footer: { ...footer, mapUrl: "javascript:alert(1)" } })), /HTTPS/);
+  assert.throws(() => renderToStaticMarkup(createElement(FooterContent, { site, footer: null })), /could not be found/);
+});
+
+test("changing a published address keeps the old one, and changing it back tidies up", () => {
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+  assert.deepEqual(plain(addressPatches({ published: "old", current: "new", previous: [] })),
+    [{ setIfMissing: [] }, { insert: ["old"], position: "after", path: [-1] }]);
+  assert.deepEqual(plain(addressPatches({ published: "old", current: "new", previous: ["old"] })), []);
+  assert.deepEqual(plain(addressPatches({ published: "old", current: "old", previous: ["older", "old"] })), [{ unset: [1] }]);
+  assert.deepEqual(plain(addressPatches({ published: null, current: "new", previous: [] })), []);
+});
+
+test("article addresses resolve old names to the current article, preferring an exact match", async () => {
+  const article = (id, slug, previousSlugs) => ({ _id: id, _type: "article", title: id, slug: { current: slug }, previousSlugs, layout: "records", body: [] });
+  const dataset = [article("moved", "club-bests", ["club-records", "clash"]), article("exact", "clash")];
+  const { articleQuery } = load("../sanity/lib/queries.ts");
+  const find = async (slug) => (await evaluate(parse(articleQuery, { params: { slug } }), { dataset, params: { slug } })).get();
+  const moved = await find("club-records");
+  assert.deepEqual([moved._id, moved.slug, moved.layout], ["moved", "club-bests", "records"]);
+  assert.equal((await find("clash"))._id, "exact");
+  assert.equal(await find("missing"), null);
+});
+
+test("structured records show unclaimed rows, fastest markers, result links and distance or selection headings", () => {
+  const html = renderToStaticMarkup(StructuredRecords({ sections: [
+    { _key: "info", _type: "recordSection", kind: "content", heading: "Club records", body: [] },
+    { _key: "5k", _type: "recordSection", kind: "results", measure: "time", heading: "5K", results: [
+      { _key: "a", category: "F Senior", name: "Alex", result: "00:18:00", fastest: true, event: "Gravesend 5k", resultsUrl: "https://example.com/5k", date: "29-04-2021" },
+      { _key: "b", category: "F Over 70", fastest: false },
+    ] },
+    { _key: "far", _type: "recordSection", kind: "results", measure: "distance", heading: "Longest run", results: [] },
+    { _key: "kent", _type: "recordSection", kind: "selections", heading: "Kent", selections: [{ _key: "c", name: "Sam", event: "Essex 20", competition: "Inter Counties", date: "2017" }] },
+  ] }));
+  assert.match(html, /<td>00:18:00 <strong>#<\/strong><\/td><td><a href="https:\/\/example\.com\/5k">Gravesend 5k<\/a><\/td>/);
+  assert.match(html, /<td>F Over 70<\/td><td><em>Currently unclaimed<\/em><\/td>/);
+  assert.match(html, /<th scope="col">Distance<\/th>/);
+  assert.match(html, /<th scope="col">Competition<\/th>.*<td>Inter Counties<\/td>/);
+  assert.equal(html.match(/<details[^>]* open=""/g).length, 1);
 });

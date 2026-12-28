@@ -1,5 +1,8 @@
 import { sectionPages, sectionPagePath } from "./explore/section-pages";
 
+export const EVENTS_ARTICLE_ID = "8ebc0ada-a3cf-4c27-9c00-fa7b28159902";
+export const TEN_K_ARTICLE_ID = "e539ab0f-1a0f-461c-8f41-ba19d2408c5b";
+
 const existingPaths = new Set<string>([
   "/", "/weekly-runs", "/beginners", "/join", "/petts-wood-10k", "/events", "/about",
   "/knowledge-base", ...sectionPages.map(({ slug }) => `/explore/${slug}`),
@@ -39,8 +42,8 @@ export function resolveContentLink(link: ContentLink | null | undefined): string
     if (path) return path;
   }
   if (target._type === "article") {
-    if (target._id === "8ebc0ada-a3cf-4c27-9c00-fa7b28159902") return "/events";
-    if (target._id === "e539ab0f-1a0f-461c-8f41-ba19d2408c5b") return "/petts-wood-10k";
+    if (target._id === EVENTS_ARTICLE_ID) return "/events";
+    if (target._id === TEN_K_ARTICLE_ID) return "/petts-wood-10k";
     if (target.slug) return `/knowledge-base/${encodeURIComponent(target.slug)}`;
   }
   if (target._type === "sitePage" && target.slug) return `/pages/${encodeURIComponent(target.slug)}`;

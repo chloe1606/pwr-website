@@ -50,6 +50,51 @@ export function ClubRecordsArticle({body}: {body: Body}) {
   );
 }
 
+type RecordSections = NonNullable<NonNullable<ArticleQueryResult>["recordSections"]>;
+
+function StructuredTable({section}: {section: RecordSections[number]}) {
+  const selections = section.kind === "selections";
+  const headers = selections ? ["Name", "Event", "Competition", "Date"]
+    : ["Age Category", "Name", section.measure === "distance" ? "Distance" : "Time", "Venue / Event", "Date"];
+  return (
+    <div className="recognition-table-wrap" tabIndex={0} role="region" aria-label={`${section.heading}: scrollable table`}>
+      <table className="recognition-table" data-columns={headers.length}>
+        <caption>{section.heading}</caption>
+        <thead><tr>{headers.map((header) => <th scope="col" key={header}>{header}</th>)}</tr></thead>
+        <tbody>
+          {selections ? section.selections?.map((row) => (
+            <tr key={row._key}><td>{row.name}</td><td>{row.event}</td><td>{row.competition}</td><td>{row.date}</td></tr>
+          )) : section.results?.map((row) => row.name?.trim() ? (
+            <tr key={row._key}>
+              <td>{row.category}</td><td>{row.name}</td>
+              <td>{row.result}{row.fastest && <> <strong>#</strong></>}</td>
+              <td>{row.resultsUrl ? <a href={row.resultsUrl}>{row.event}</a> : row.event}</td>
+              <td>{row.date}</td>
+            </tr>
+          ) : <tr key={row._key}><td>{row.category}</td><td><em>Currently unclaimed</em></td><td /><td /><td /></tr>)}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function StructuredRecords({sections}: {sections: RecordSections}) {
+  const firstTable = sections.findIndex((section) => section.kind !== "content");
+  return (
+    <div className="recognition-sections">
+      <p>Open a distance or representative category to see its records. Tables can be scrolled sideways on smaller screens.</p>
+      {sections.map((section, index) => section.kind === "content" ? (
+        <section className="recognition-card" key={section._key}><h2>{section.heading}</h2><EditorContent body={section.body ?? []} /></section>
+      ) : (
+        <details className="recognition-disclosure" key={section._key} open={index === firstTable}>
+          <summary><span>{section.heading}</span><span aria-hidden="true">&#9654;</span></summary>
+          <div className="recognition-disclosure-content"><StructuredTable section={section} /><EditorContent body={section.body ?? []} /></div>
+        </details>
+      ))}
+    </div>
+  );
+}
+
 export function ClubAwardsArticle({body}: {body: Body}) {
   const groups = groupClubAwards(body);
   const schedule = awardTimetable(body);

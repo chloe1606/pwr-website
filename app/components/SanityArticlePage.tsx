@@ -8,6 +8,7 @@ import { pageArticleQuery } from "@/sanity/lib/queries";
 import { groupEventBody } from "./group-event-body.mjs";
 import { StructuredEvents } from "./StructuredEvents";
 import { EditorContent } from "./EditorContent";
+import { PageLabel } from "./PageLabel";
 import { CardLink } from "./CardLink";
 
 async function getArticle(id: string) {
@@ -21,14 +22,14 @@ export async function articlePageMetadata(id: string): Promise<Metadata> {
   return pageMetadata({ title: article.title, seo: article.seo, fallback: article.summary });
 }
 
-async function ArticleContent({ id, eyebrow, linkCards }: { id: string; eyebrow: string; linkCards: boolean }) {
+async function ArticleContent({ id, linkCards }: { id: string; linkCards: boolean }) {
   const article = await getArticle(id);
 
   return (
     <>
       <section className="page-hero">
         <div className="wrap">
-          <p className="eyebrow">{eyebrow}</p>
+          <PageLabel text={article.eyebrow} />
           <h1>{article.title}</h1>
           {article.summary && <p>{article.summary}</p>}
         </div>
@@ -68,6 +69,6 @@ async function ArticleContent({ id, eyebrow, linkCards }: { id: string; eyebrow:
   );
 }
 
-export function SanityArticlePage({ id, eyebrow, linkCards = false }: { id: string; eyebrow: string; linkCards?: boolean }) {
-  return <Suspense fallback={<p className="section wrap">Loading page…</p>}><ArticleContent id={id} eyebrow={eyebrow} linkCards={linkCards} /></Suspense>;
+export function SanityArticlePage({ id, linkCards = false }: { id: string; linkCards?: boolean }) {
+  return <Suspense fallback={<p className="section wrap">Loading page…</p>}><ArticleContent id={id} linkCards={linkCards} /></Suspense>;
 }

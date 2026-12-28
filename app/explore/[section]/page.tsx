@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import type { SectionPageQueryResult } from "@/sanity.types";
 import { cardColor } from "@/app/card-colors";
 import { resolveContentLink } from "@/app/content-links";
+import { PageLabel } from "@/app/components/PageLabel";
 import { CardLink } from "@/app/components/CardLink";
 import { pageMetadata } from "@/app/page-metadata";
 import { sanityFetch } from "@/sanity/lib/live";
@@ -37,7 +38,7 @@ function SectionContent({ page }: { page: NonNullable<SectionPageQueryResult> })
     <>
       <section className="page-hero">
         <div className="wrap">
-          <p className="eyebrow">PETTS WOOD RUNNERS</p>
+          <PageLabel text={page.eyebrow} />
           <h1>{page.title}</h1>
           <p>{page.introduction}</p>
         </div>

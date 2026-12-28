@@ -9,6 +9,7 @@ import { homePageQuery } from "@/sanity/lib/queries";
 import { CardLink } from "@/app/components/CardLink";
 import { resolveContentLink } from "@/app/content-links";
 import { pageMetadata } from "@/app/page-metadata";
+import { getSiteDetails } from "@/app/site-details";
 
 const imageBuilder = createImageUrlBuilder(client);
 const cardColors = ["sage", "peach", "yellow"];
@@ -20,7 +21,7 @@ async function getHome() {
 export async function generateMetadata(): Promise<Metadata> {
   const home = await getHome();
   if (!home) return {};
-  return pageMetadata({ title: "Petts Wood Runners | Find your stride", absoluteTitle: true, seo: home.seo, fallback: home.introduction, fallbackImage: home.photo });
+  return pageMetadata({ title: (await getSiteDetails()).homeTitle, absoluteTitle: true, seo: home.seo, fallback: home.introduction, fallbackImage: home.photo });
 }
 
 async function HomeContent() {

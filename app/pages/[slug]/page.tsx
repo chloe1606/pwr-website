@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 import { sanityFetch } from "@/sanity/lib/live";
 import { sitePageQuery } from "@/sanity/lib/queries";
+import { PageLabel } from "@/app/components/PageLabel";
 import { EditorContent } from "@/app/components/EditorContent";
 import { pageMetadata } from "@/app/page-metadata";
 import { selectSitePage } from "./select-site-page";
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const result = await getPage(slug);
   if (!result) return {};
-  return { ...pageMetadata({ title: result.page.title, seo: result.page.seo, fallback: result.page.introduction }), alternates: { canonical: `/pages/${encodeURIComponent(result.page.slug)}` } };
+  return { ...(await pageMetadata({ title: result.page.title, seo: result.page.seo, fallback: result.page.introduction })), alternates: { canonical: `/pages/${encodeURIComponent(result.page.slug)}` } };
 }
 
 async function PageContent({ params }: { params: Promise<{ slug: string }> }) {
@@ -28,7 +29,7 @@ async function PageContent({ params }: { params: Promise<{ slug: string }> }) {
   return (
     <>
       <section className="page-hero"><div className="wrap">
-        <p className="eyebrow">PETTS WOOD RUNNERS</p>
+        <PageLabel text={page.eyebrow} />
         <h1>{page.title}</h1>
         {page.introduction && <p>{page.introduction}</p>}
       </div></section>

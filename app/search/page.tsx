@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { PageLabel } from "@/app/components/PageLabel";
 import { SearchForm } from "@/app/components/SearchForm";
 import { sanityFetch } from "@/sanity/lib/live";
 import { homePageQuery, searchArticlesQuery, searchClubPagesQuery, clubContactsQuery, searchSitePagesQuery, searchSectionedClubPagesQuery, searchSectionPagesQuery, knowledgeBasePageQuery } from "@/sanity/lib/queries";
+import { EVENTS_ARTICLE_ID, TEN_K_ARTICLE_ID } from "@/app/content-links";
 import { sectionPages, sectionPagePath } from "@/app/explore/section-pages";
 
 export const metadata: Metadata = { title: "Search", robots: { index: false } };
@@ -88,8 +90,8 @@ async function Results({ query }: { query: string }) {
     },
     ...articles.map((article) => ({
       title: article.title,
-      href: article._id === "8ebc0ada-a3cf-4c27-9c00-fa7b28159902" ? "/events"
-        : article._id === "e539ab0f-1a0f-461c-8f41-ba19d2408c5b" ? "/petts-wood-10k"
+      href: article._id === EVENTS_ARTICLE_ID ? "/events"
+        : article._id === TEN_K_ARTICLE_ID ? "/petts-wood-10k"
         : `/knowledge-base/${encodeURIComponent(article.slug)}`,
       summary: article.summary,
       text: [article.bodyText, ...contentSearchText(article.contentText), article.eventCalendar?.title, article.eventCalendar?.description, article.eventCalendar?.linkText,
@@ -100,6 +102,11 @@ async function Results({ query }: { query: string }) {
           section.trailingText, ...contentSearchText(section.trailingContent),
         ]),
         ...(article.reportSections ?? []).flatMap((section) => [section.heading, section.year, section.text, ...contentSearchText(section.contentText)]),
+        ...(article.recordSections ?? []).flatMap((section) => [
+          section.heading, section.text, ...contentSearchText(section.contentText),
+          ...(section.results ?? []).flatMap((row) => [row.category, row.name, row.result, row.event, row.date]),
+          ...(section.selections ?? []).flatMap((row) => [row.name, row.event, row.competition, row.date]),
+        ]),
         ...(article.eventSections ?? []).flatMap((section) => [
           section.heading, section.introduction, ...section.cards.flatMap((card) => [card.title, card.description, card.linkText]),
         ])].join(" "),
@@ -142,7 +149,7 @@ async function SearchContent({ searchParams }: {
     <>
       <section className="page-hero">
         <div className="wrap">
-          <p className="eyebrow">PETTS WOOD RUNNERS</p>
+          <PageLabel />
           <h1>Search</h1>
           <p>Find pages and articles across the website.</p>
         </div>

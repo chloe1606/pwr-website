@@ -1,11 +1,10 @@
+import { EVENTS_ARTICLE_ID } from "@/app/content-links";
 import { SanityArticlePage, articlePageMetadata } from "@/app/components/SanityArticlePage";
 
-const id = "8ebc0ada-a3cf-4c27-9c00-fa7b28159902";
-
 export function generateMetadata() {
-  return articlePageMetadata(id);
+  return articlePageMetadata(EVENTS_ARTICLE_ID);
 }
 
 export default function Events() {
-  return <SanityArticlePage id={id} eyebrow="FOR CLUB MEMBERS" linkCards />;
+  return <SanityArticlePage id={EVENTS_ARTICLE_ID} linkCards />;
 }

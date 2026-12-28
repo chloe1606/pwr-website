@@ -1,29 +1,30 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import type { SiteFooterQueryResult } from "@/sanity.types";
+import { getSiteDetails } from "@/app/site-details";
 import { sanityFetch } from "@/sanity/lib/live";
 import { siteFooterQuery } from "@/sanity/lib/queries";
 import { FooterNavigation } from "./CmsNavigation";
 import { FooterContacts } from "./ClubContacts";
 
-export function FooterContent({ footer }: { footer: SiteFooterQueryResult }) {
+export function FooterContent({ footer, site }: { footer: SiteFooterQueryResult; site: { clubName: string; nameFirstLine: string; nameSecondLine: string } }) {
   if (!footer) throw new Error("The published Footer document could not be found.");
   if (!/^https:\/\/[^\s]+$/.test(footer.mapUrl)) throw new Error("The published Footer map link must be an HTTPS address.");
   return (
     <>
       <div className="wrap footer-grid">
         <div>
-          <Link href="/" className="footer-brand">Petts Wood<br />Runners</Link>
+          <Link href="/" className="footer-brand">{site.nameFirstLine}<br />{site.nameSecondLine}</Link>
           <p className="footer-slogan">{footer.slogan}</p>
         </div>
         <nav className="footer-nav" aria-label="Footer navigation">
-          <p className="footer-heading">Explore</p>
+          <p className="footer-heading">{footer.linksHeading}</p>
           <div className="footer-links">
             <Suspense fallback={<span>Loading links…</span>}><FooterNavigation /></Suspense>
           </div>
         </nav>
         <div className="footer-contact">
-          <p className="footer-heading">Say hello</p>
+          <p className="footer-heading">{footer.contactHeading}</p>
           <Suspense fallback={<span>Loading contacts…</span>}><FooterContacts /></Suspense>
           <p>
             <a className="footer-map" href={footer.mapUrl} aria-label={`Find ${footer.meetingPlace} on Google Maps`}>
@@ -36,12 +37,12 @@ export function FooterContent({ footer }: { footer: SiteFooterQueryResult }) {
           </p>
         </div>
       </div>
-      <div className="wrap footer-bottom"><span>© Petts Wood Runners</span>{footer.closingLine && <span>{footer.closingLine}</span>}</div>
+      <div className="wrap footer-bottom"><span>© {site.clubName}</span>{footer.closingLine && <span>{footer.closingLine}</span>}</div>
     </>
   );
 }
 
 export async function SiteFooter() {
-  const { data } = await sanityFetch({ query: siteFooterQuery, stega: false });
-  return <FooterContent footer={data} />;
+  const [{ data }, site] = await Promise.all([sanityFetch({ query: siteFooterQuery, stega: false }), getSiteDetails()]);
+  return <FooterContent footer={data} site={site} />;
 }

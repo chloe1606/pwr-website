@@ -25,24 +25,238 @@ export type MoreLink = {
   href: string;
 };
 
+export type SanityImageAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
+export type SiteDetails = {
+  _id: string;
+  _type: "siteDetails";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  nameFirstLine: string;
+  nameSecondLine: string;
+  logo: {
+    asset: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+  joinButton: {
+    label: string;
+    link: PageLink;
+  };
+  clubName: string;
+  homeTitle: string;
+  description: string;
+  pageLabel: string;
+  articleLabel: string;
+};
+
+export type SitePageReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sitePage";
+};
+
+export type ArticleReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "article";
+};
+
+export type HomePageReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "homePage";
+};
+
+export type WeeklyRunsPageReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "weeklyRunsPage";
+};
+
+export type JoiningPageReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "joiningPage";
+};
+
+export type BeginnersPageReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "beginnersPage";
+};
+
+export type AboutPageReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "aboutPage";
+};
+
+export type SectionPageReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sectionPage";
+};
+
+export type KnowledgeBasePageReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "knowledgeBasePage";
+};
+
+export type PageLink = {
+  _type: "pageLink";
+  kind: "page" | "existing" | "external";
+  page?:
+    | SitePageReference
+    | ArticleReference
+    | HomePageReference
+    | WeeklyRunsPageReference
+    | JoiningPageReference
+    | BeginnersPageReference
+    | AboutPageReference
+    | SectionPageReference
+    | KnowledgeBasePageReference;
+  existing?:
+    | "/"
+    | "/weekly-runs"
+    | "/beginners"
+    | "/join"
+    | "/petts-wood-10k"
+    | "/events"
+    | "/about"
+    | "/knowledge-base"
+    | "/explore/member-information"
+    | "/explore/kit-and-perks"
+    | "/explore/safety-and-guidance"
+    | "/explore/records-and-awards"
+    | "/explore/club-documents";
+  url?: string;
+};
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x: number;
+  y: number;
+  height: number;
+  width: number;
+};
+
+export type RecordSection = {
+  _type: "recordSection";
+  heading: string;
+  kind: "results" | "selections" | "content";
+  measure?: "time" | "distance";
+  results?: Array<{
+    category: string;
+    name?: string;
+    result?: string;
+    fastest?: boolean;
+    event?: string;
+    resultsUrl?: string;
+    date?: string;
+    _type: "recordResult";
+    _key: string;
+  }>;
+  selections?: Array<{
+    name: string;
+    event: string;
+    competition: string;
+    date: string;
+    _type: "recordSelection";
+    _key: string;
+  }>;
+  body?: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | ({
+        _key: string;
+      } & ContentImage)
+    | ({
+        _key: string;
+      } & ContentDownload)
+    | ({
+        _key: string;
+      } & ContentCards)
+    | ({
+        _key: string;
+      } & ContentFaqs)
+    | ({
+        _key: string;
+      } & ContentSection)
+    | ({
+        _key: string;
+      } & ContentTextImage)
+    | ({
+        _key: string;
+      } & ContentHighlight)
+    | ({
+        _key: string;
+      } & ContentMap)
+    | ({
+        _key: string;
+      } & ContentVideo)
+    | ({
+        _key: string;
+      } & ContentCalendar)
+  >;
+};
+
 export type SiteFooter = {
   _id: string;
   _type: "siteFooter";
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
+  linksHeading: string;
+  contactHeading: string;
   slogan: string;
   meetingPlace: string;
   meetingArea: string;
   mapUrl: string;
   closingLine?: string;
-};
-
-export type SanityImageAssetReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
 };
 
 export type Seo = {
@@ -322,99 +536,6 @@ export type SiteNavigation = {
   }>;
 };
 
-export type SitePageReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "sitePage";
-};
-
-export type ArticleReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "article";
-};
-
-export type HomePageReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "homePage";
-};
-
-export type WeeklyRunsPageReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "weeklyRunsPage";
-};
-
-export type JoiningPageReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "joiningPage";
-};
-
-export type BeginnersPageReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "beginnersPage";
-};
-
-export type AboutPageReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "aboutPage";
-};
-
-export type SectionPageReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "sectionPage";
-};
-
-export type KnowledgeBasePageReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "knowledgeBasePage";
-};
-
-export type PageLink = {
-  _type: "pageLink";
-  kind: "page" | "existing" | "external";
-  page?:
-    | SitePageReference
-    | ArticleReference
-    | HomePageReference
-    | WeeklyRunsPageReference
-    | JoiningPageReference
-    | BeginnersPageReference
-    | AboutPageReference
-    | SectionPageReference
-    | KnowledgeBasePageReference;
-  existing?:
-    | "/"
-    | "/weekly-runs"
-    | "/beginners"
-    | "/join"
-    | "/petts-wood-10k"
-    | "/events"
-    | "/about"
-    | "/knowledge-base"
-    | "/explore/member-information"
-    | "/explore/kit-and-perks"
-    | "/explore/safety-and-guidance"
-    | "/explore/records-and-awards"
-    | "/explore/club-documents";
-  url?: string;
-};
-
 export type NavigationItem = {
   _type: "navigationItem";
   label: string;
@@ -615,6 +736,7 @@ export type SectionPage = {
   _updatedAt: string;
   _rev: string;
   title: string;
+  eyebrow?: string;
   introduction: string;
   cards: Array<{
     title: string;
@@ -776,6 +898,7 @@ export type SitePage = {
   title: string;
   slug: Slug;
   previousSlugs?: Array<string>;
+  eyebrow?: string;
   introduction?: string;
   body: Array<
     | {
@@ -1050,22 +1173,6 @@ export type HomePage = {
   seo?: Seo;
 };
 
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top: number;
-  bottom: number;
-  left: number;
-  right: number;
-};
-
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x: number;
-  y: number;
-  height: number;
-  width: number;
-};
-
 export type Article = {
   _id: string;
   _type: "article";
@@ -1074,7 +1181,18 @@ export type Article = {
   _rev: string;
   title: string;
   slug: Slug;
+  previousSlugs?: Array<string>;
+  eyebrow?: string;
   summary?: string;
+  layout:
+    | "standard"
+    | "competition"
+    | "records"
+    | "reports"
+    | "awards"
+    | "people"
+    | "location";
+  competitionName?: string;
   mapAddress?: string;
   mapDirectionsUrl?: string;
   category?: "member-information" | "events-and-races" | "club-information";
@@ -1100,6 +1218,11 @@ export type Article = {
     {
       _key: string;
     } & ReportSection
+  >;
+  recordSections?: Array<
+    {
+      _key: string;
+    } & RecordSection
   >;
   body: Array<
     | {
@@ -1293,12 +1416,8 @@ export type Geopoint = {
 export type AllSanitySchemaTypes =
   | PrimaryLink
   | MoreLink
-  | SiteFooter
   | SanityImageAssetReference
-  | Seo
-  | ReportSection
-  | CompetitionSection
-  | SiteNavigation
+  | SiteDetails
   | SitePageReference
   | ArticleReference
   | HomePageReference
@@ -1309,6 +1428,14 @@ export type AllSanitySchemaTypes =
   | SectionPageReference
   | KnowledgeBasePageReference
   | PageLink
+  | SanityImageCrop
+  | SanityImageHotspot
+  | RecordSection
+  | SiteFooter
+  | Seo
+  | ReportSection
+  | CompetitionSection
+  | SiteNavigation
   | NavigationItem
   | ContentCalendar
   | ContentVideo
@@ -1332,8 +1459,6 @@ export type AllSanitySchemaTypes =
   | JoiningPage
   | WeeklyRunsPage
   | HomePage
-  | SanityImageCrop
-  | SanityImageHotspot
   | Article
   | SanityReleaseMetadata
   | SystemRelease
@@ -1537,7 +1662,7 @@ export type ArticlesQueryResult = Array<{
 
 // Source: ../pwr-website/sanity/lib/queries.ts
 // Variable: searchArticlesQuery
-// Query: *[_type == "article" && defined(slug.current)] {    _id, title, summary, "slug": slug.current,    "bodyText": select(count(eventSections) > 0 || count(competitionSections) > 0 || count(reportSections) > 0 => "", pt::text(body)),    "contentText": select(count(eventSections) > 0 || count(competitionSections) > 0 || count(reportSections) > 0 => [], body [] {  title, heading, alt, caption, description, address, "text": pt::text(body),  image {alt, caption},  cards[] {title, description, linkText},  questions[] {question, "answer": pt::text(answer)}}),    competitionSections[] {      heading, "text": pt::text(body), "contentText": body [] {  title, heading, alt, caption, description, address, "text": pt::text(body),  image {alt, caption},  cards[] {title, description, linkText},  questions[] {question, "answer": pt::text(answer)}},      fixtures[] {round, date, race, "reportText": pt::text(report)},      years[] {year, "text": pt::text(body), "contentText": body [] {  title, heading, alt, caption, description, address, "text": pt::text(body),  image {alt, caption},  cards[] {title, description, linkText},  questions[] {question, "answer": pt::text(answer)}}},      "trailingText": pt::text(trailingBody), "trailingContent": trailingBody [] {  title, heading, alt, caption, description, address, "text": pt::text(body),  image {alt, caption},  cards[] {title, description, linkText},  questions[] {question, "answer": pt::text(answer)}}    },    reportSections[] {heading, year, "text": pt::text(body), "contentText": body [] {  title, heading, alt, caption, description, address, "text": pt::text(body),  image {alt, caption},  cards[] {title, description, linkText},  questions[] {question, "answer": pt::text(answer)}}},    eventCalendar {title, description, linkText},    eventSections[] {heading, introduction, cards[] {title, description, linkText}}  }
+// Query: *[_type == "article" && defined(slug.current)] {    _id, title, summary, "slug": slug.current,    "bodyText": select(count(eventSections) > 0 || count(competitionSections) > 0 || count(reportSections) > 0 || count(recordSections) > 0 => "", pt::text(body)),    "contentText": select(count(eventSections) > 0 || count(competitionSections) > 0 || count(reportSections) > 0 || count(recordSections) > 0 => [], body [] {  title, heading, alt, caption, description, address, "text": pt::text(body),  image {alt, caption},  cards[] {title, description, linkText},  questions[] {question, "answer": pt::text(answer)}}),    competitionSections[] {      heading, "text": pt::text(body), "contentText": body [] {  title, heading, alt, caption, description, address, "text": pt::text(body),  image {alt, caption},  cards[] {title, description, linkText},  questions[] {question, "answer": pt::text(answer)}},      fixtures[] {round, date, race, "reportText": pt::text(report)},      years[] {year, "text": pt::text(body), "contentText": body [] {  title, heading, alt, caption, description, address, "text": pt::text(body),  image {alt, caption},  cards[] {title, description, linkText},  questions[] {question, "answer": pt::text(answer)}}},      "trailingText": pt::text(trailingBody), "trailingContent": trailingBody [] {  title, heading, alt, caption, description, address, "text": pt::text(body),  image {alt, caption},  cards[] {title, description, linkText},  questions[] {question, "answer": pt::text(answer)}}    },    reportSections[] {heading, year, "text": pt::text(body), "contentText": body [] {  title, heading, alt, caption, description, address, "text": pt::text(body),  image {alt, caption},  cards[] {title, description, linkText},  questions[] {question, "answer": pt::text(answer)}}},    recordSections[] {      heading, "text": pt::text(body), "contentText": body [] {  title, heading, alt, caption, description, address, "text": pt::text(body),  image {alt, caption},  cards[] {title, description, linkText},  questions[] {question, "answer": pt::text(answer)}},      results[] {category, name, result, event, date}, selections[] {name, event, competition, date}    },    eventCalendar {title, description, linkText},    eventSections[] {heading, introduction, cards[] {title, description, linkText}}  }
 export type SearchArticlesQueryResult = Array<{
   _id: string;
   title: string;
@@ -2226,6 +2351,155 @@ export type SearchArticlesQueryResult = Array<{
         }
     > | null;
   }> | null;
+  recordSections: Array<{
+    heading: string;
+    text: string;
+    contentText: Array<
+      | {
+          title: null;
+          heading: string | null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: Array<{
+            title: string;
+            description: string;
+            linkText: string;
+          }>;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: string;
+          heading: null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: string;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: string | null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: Array<{
+            question: string;
+            answer: string;
+          }>;
+        }
+      | {
+          title: null;
+          heading: string | null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: string | null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: null;
+          text: string;
+          image: {
+            alt: string;
+            caption: string | null;
+          };
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: string;
+          heading: null;
+          alt: null;
+          caption: null;
+          description: string | null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: null;
+          heading: null;
+          alt: string;
+          caption: string | null;
+          description: null;
+          address: null;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+      | {
+          title: string;
+          heading: null;
+          alt: null;
+          caption: null;
+          description: null;
+          address: string;
+          text: string;
+          image: null;
+          cards: null;
+          questions: null;
+        }
+    > | null;
+    results: Array<{
+      category: string;
+      name: string | null;
+      result: string | null;
+      event: string | null;
+      date: string | null;
+    }> | null;
+    selections: Array<{
+      name: string;
+      event: string;
+      competition: string;
+      date: string;
+    }> | null;
+  }> | null;
   eventCalendar: {
     title: string;
     description: string;
@@ -2244,8 +2518,20 @@ export type SearchArticlesQueryResult = Array<{
 
 // Source: ../pwr-website/sanity/lib/queries.ts
 // Variable: articleQuery
-// Query: *[_type == "article" && slug.current == $slug][0] {    title, summary, seo {description, image {..., asset->{_id, metadata {dimensions}}}}, body [] {  ...,  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},  _type == "contentCards" => {cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}},  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}}, mapAddress, mapDirectionsUrl,    competitionSections[] {      ..., body [] {  ...,  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},  _type == "contentCards" => {cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}},  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}}, fixtures[] {..., report},      years[] {..., body [] {  ...,  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},  _type == "contentCards" => {cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}},  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}}}, trailingBody [] {  ...,  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},  _type == "contentCards" => {cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}},  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}}    },    reportSections[] {..., body [] {  ...,  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},  _type == "contentCards" => {cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}},  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}}}  }
+// Query: *[_type == "article" && (slug.current == $slug || $slug in previousSlugs)] | order((slug.current == $slug) desc)[0] {    _id, "slug": slug.current, layout, eyebrow, competitionName, title, summary, seo {description, image {..., asset->{_id, metadata {dimensions}}}}, body [] {  ...,  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},  _type == "contentCards" => {cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}},  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}}, mapAddress, mapDirectionsUrl,    competitionSections[] {      ..., body [] {  ...,  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},  _type == "contentCards" => {cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}},  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}}, fixtures[] {..., report},      years[] {..., body [] {  ...,  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},  _type == "contentCards" => {cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}},  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}}}, trailingBody [] {  ...,  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},  _type == "contentCards" => {cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}},  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}}    },    reportSections[] {..., body [] {  ...,  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},  _type == "contentCards" => {cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}},  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}}},    recordSections[] {..., body [] {  ...,  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},  _type == "contentCards" => {cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}},  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}}}  }
 export type ArticleQueryResult = {
+  _id: string;
+  slug: string;
+  layout:
+    | "awards"
+    | "competition"
+    | "location"
+    | "people"
+    | "records"
+    | "reports"
+    | "standard";
+  eyebrow: string | null;
+  competitionName: string | null;
   title: string;
   summary: string | null;
   seo: {
@@ -3742,12 +4028,323 @@ export type ArticleQueryResult = {
         }
     > | null;
   }> | null;
+  recordSections: Array<{
+    _key: string;
+    _type: "recordSection";
+    heading: string;
+    kind: "content" | "results" | "selections";
+    measure?: "distance" | "time";
+    results?: Array<{
+      category: string;
+      name?: string;
+      result?: string;
+      fastest?: boolean;
+      event?: string;
+      resultsUrl?: string;
+      date?: string;
+      _type: "recordResult";
+      _key: string;
+    }>;
+    selections?: Array<{
+      name: string;
+      event: string;
+      competition: string;
+      date: string;
+      _type: "recordSelection";
+      _key: string;
+    }>;
+    body: Array<
+      | {
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?:
+            "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }
+      | {
+          _key: string;
+          _type: "contentCalendar";
+          title: string;
+          calendar: string;
+          view: "month" | "schedule";
+        }
+      | {
+          _key: string;
+          _type: "contentCards";
+          heading?: string;
+          cards: Array<{
+            _key: string;
+            title: string;
+            description: string;
+            linkText: string;
+            link: {
+              kind: "existing" | "external" | "page";
+              existing:
+                | "/"
+                | "/about"
+                | "/beginners"
+                | "/events"
+                | "/explore/club-documents"
+                | "/explore/kit-and-perks"
+                | "/explore/member-information"
+                | "/explore/records-and-awards"
+                | "/explore/safety-and-guidance"
+                | "/join"
+                | "/knowledge-base"
+                | "/petts-wood-10k"
+                | "/weekly-runs"
+                | null;
+              url: string | null;
+              target:
+                | {
+                    _id: string;
+                    _type: "aboutPage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "article";
+                    slug: string;
+                  }
+                | {
+                    _id: string;
+                    _type: "beginnersPage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "homePage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "joiningPage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "knowledgeBasePage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "sectionPage";
+                    slug: null;
+                  }
+                | {
+                    _id: string;
+                    _type: "sitePage";
+                    slug: string;
+                  }
+                | {
+                    _id: string;
+                    _type: "weeklyRunsPage";
+                    slug: null;
+                  }
+                | null;
+            };
+            image: {
+              _type: "contentImage";
+              asset: {
+                _id: string;
+                metadata: {
+                  dimensions: SanityImageDimensions | null;
+                } | null;
+              };
+              media?: unknown;
+              hotspot?: SanityImageHotspot;
+              crop?: SanityImageCrop;
+              alt: string;
+              caption?: string;
+            } | null;
+          }>;
+        }
+      | {
+          _key: string;
+          _type: "contentDownload";
+          title: string;
+          description?: string;
+          file: {
+            asset: {
+              url: string;
+              originalFilename: string | null;
+              size: number;
+            };
+          };
+        }
+      | {
+          _key: string;
+          _type: "contentFaqs";
+          heading?: string;
+          questions: Array<{
+            question: string;
+            answer: Array<{
+              children?: Array<{
+                marks?: Array<string>;
+                text?: string;
+                _type: "span";
+                _key: string;
+              }>;
+              style?:
+                | "blockquote"
+                | "h1"
+                | "h2"
+                | "h3"
+                | "h4"
+                | "h5"
+                | "h6"
+                | "normal";
+              listItem?: "bullet" | "number";
+              markDefs?: Array<{
+                href?: string;
+                _type: "link";
+                _key: string;
+              }>;
+              level?: number;
+              _type: "block";
+              _key: string;
+            }>;
+            _type: "question";
+            _key: string;
+          }>;
+        }
+      | {
+          _key: string;
+          _type: "contentHighlight";
+          heading?: string;
+          body: Array<{
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?:
+              "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }>;
+          kind: "announcement" | "information" | "reminder";
+        }
+      | {
+          _key: string;
+          _type: "contentImage";
+          asset: {
+            _id: string;
+            metadata: {
+              dimensions: SanityImageDimensions | null;
+            } | null;
+          };
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt: string;
+          caption?: string;
+        }
+      | {
+          _key: string;
+          _type: "contentMap";
+          title: string;
+          address: string;
+        }
+      | {
+          _key: string;
+          _type: "contentSection";
+          heading: string;
+          body: Array<{
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?:
+              "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }>;
+          tone: "peach" | "plain" | "sage";
+        }
+      | {
+          _key: string;
+          _type: "contentTextImage";
+          heading?: string;
+          body: Array<{
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?:
+              "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }>;
+          image: {
+            _type: "contentImage";
+            asset: {
+              _id: string;
+              metadata: {
+                dimensions: SanityImageDimensions | null;
+              } | null;
+            };
+            media?: unknown;
+            hotspot?: SanityImageHotspot;
+            crop?: SanityImageCrop;
+            alt: string;
+            caption?: string;
+          };
+          imagePosition: "left" | "right";
+        }
+      | {
+          _key: string;
+          _type: "contentVideo";
+          title: string;
+          url: string;
+        }
+    > | null;
+  }> | null;
 } | null;
 
 // Source: ../pwr-website/sanity/lib/queries.ts
 // Variable: pageArticleQuery
-// Query: *[_type == "article" && _id == $id][0] {    title, summary, seo {description, image {..., asset->{_id, metadata {dimensions}}}}, body [] {  ...,  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},  _type == "contentCards" => {cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}},  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}},    eventCalendar {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}},    eventSections[] {_key, heading, introduction, category, cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}}  }
+// Query: *[_type == "article" && _id == $id][0] {    eyebrow, title, summary, seo {description, image {..., asset->{_id, metadata {dimensions}}}}, body [] {  ...,  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},  _type == "contentCards" => {cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}},  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}},    eventCalendar {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}},    eventSections[] {_key, heading, introduction, category, cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}}  }
 export type PageArticleQueryResult = {
+  eyebrow: string | null;
   title: string;
   summary: string | null;
   seo: {
@@ -4441,9 +5038,10 @@ export type SiteNavigationQueryResult = {
 
 // Source: ../pwr-website/sanity/lib/queries.ts
 // Variable: sitePageQuery
-// Query: *[_type == "sitePage" && (slug.current == $slug || $slug in previousSlugs)] {    _id, title, introduction, "slug": slug.current, seo {description, image {..., asset->{_id, metadata {dimensions}}}},    body [] {  ...,  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},  _type == "contentCards" => {cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}},  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}}  }
+// Query: *[_type == "sitePage" && (slug.current == $slug || $slug in previousSlugs)] {    _id, eyebrow, title, introduction, "slug": slug.current, seo {description, image {..., asset->{_id, metadata {dimensions}}}},    body [] {  ...,  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},  _type == "contentCards" => {cards[] {  _key, title, description, linkText, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}, image {..., asset->{_id, metadata {dimensions}}}}},  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}}  }
 export type SitePageQueryResult = Array<{
   _id: string;
+  eyebrow: string | null;
   title: string;
   introduction: string | null;
   slug: string;
@@ -5268,8 +5866,9 @@ export type SearchClubPagesQueryResult = Array<{
 
 // Source: ../pwr-website/sanity/lib/queries.ts
 // Variable: sectionPageQuery
-// Query: *[_id == $id && _type == "sectionPage"][0] {    title, introduction, seo {description, image {..., asset->{_id, metadata {dimensions}}}},    cards[] {_key, title, description, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}}  }
+// Query: *[_id == $id && _type == "sectionPage"][0] {    eyebrow, title, introduction, seo {description, image {..., asset->{_id, metadata {dimensions}}}},    cards[] {_key, title, description, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}}  }
 export type SectionPageQueryResult = {
+  eyebrow: string | null;
   title: string;
   introduction: string;
   seo: {
@@ -5400,8 +5999,10 @@ export type KnowledgeBasePageQueryResult = {
 
 // Source: ../pwr-website/sanity/lib/queries.ts
 // Variable: siteFooterQuery
-// Query: *[_id == "siteFooter" && _type == "siteFooter"][0] {    slogan, meetingPlace, meetingArea, mapUrl, closingLine  }
+// Query: *[_id == "siteFooter" && _type == "siteFooter"][0] {    linksHeading, contactHeading, slogan, meetingPlace, meetingArea, mapUrl, closingLine  }
 export type SiteFooterQueryResult = {
+  linksHeading: string;
+  contactHeading: string;
   slogan: string;
   meetingPlace: string;
   meetingArea: string;
@@ -5409,26 +6010,121 @@ export type SiteFooterQueryResult = {
   closingLine: string | null;
 } | null;
 
+// Source: ../pwr-website/sanity/lib/queries.ts
+// Variable: siteDetailsQuery
+// Query: *[_id == "siteDetails" && _type == "siteDetails"][0] {    clubName, nameFirstLine, nameSecondLine, homeTitle, description, pageLabel, articleLabel,    logo {..., asset->{_id, metadata {dimensions}}},    joinButton {label, "link": link {  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}}}  }
+export type SiteDetailsQueryResult = {
+  clubName: string;
+  nameFirstLine: string;
+  nameSecondLine: string;
+  homeTitle: string;
+  description: string;
+  pageLabel: string;
+  articleLabel: string;
+  logo: {
+    asset: {
+      _id: string;
+      metadata: {
+        dimensions: SanityImageDimensions | null;
+      } | null;
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+  joinButton: {
+    label: string;
+    link: {
+      kind: "existing" | "external" | "page";
+      existing:
+        | "/"
+        | "/about"
+        | "/beginners"
+        | "/events"
+        | "/explore/club-documents"
+        | "/explore/kit-and-perks"
+        | "/explore/member-information"
+        | "/explore/records-and-awards"
+        | "/explore/safety-and-guidance"
+        | "/join"
+        | "/knowledge-base"
+        | "/petts-wood-10k"
+        | "/weekly-runs"
+        | null;
+      url: string | null;
+      target:
+        | {
+            _id: string;
+            _type: "aboutPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "article";
+            slug: string;
+          }
+        | {
+            _id: string;
+            _type: "beginnersPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "homePage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "joiningPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "knowledgeBasePage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "sectionPage";
+            slug: null;
+          }
+        | {
+            _id: string;
+            _type: "sitePage";
+            slug: string;
+          }
+        | {
+            _id: string;
+            _type: "weeklyRunsPage";
+            slug: null;
+          }
+        | null;
+    };
+  };
+} | null;
+
 // Query TypeMap
 declare global {
   interface SanityQueries {
     '\n  *[_id == "homePage" && _type == "homePage"][0] {\n    headingFirst, headingHighlight, headingLast, introduction,\n    primaryLinkText, "primaryLink": primaryLink {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n},\n    secondaryLinkText, "secondaryLink": secondaryLink {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n},\n    seo {description, image {..., asset->{_id, metadata {dimensions}}}},\n    photo { ..., asset->{_id, metadata {dimensions}} },\n    cards[] { _key, title, text, linkText, href }\n  }\n': HomePageQueryResult;
     '\n  *[_type == "article" && defined(slug.current)] | order(title asc) {\n    _id, title, summary, "slug": slug.current\n  }\n': ArticlesQueryResult;
-    '\n  *[_type == "article" && defined(slug.current)] {\n    _id, title, summary, "slug": slug.current,\n    "bodyText": select(count(eventSections) > 0 || count(competitionSections) > 0 || count(reportSections) > 0 => "", pt::text(body)),\n    "contentText": select(count(eventSections) > 0 || count(competitionSections) > 0 || count(reportSections) > 0 => [], body [] {\n  title, heading, alt, caption, description, address, "text": pt::text(body),\n  image {alt, caption},\n  cards[] {title, description, linkText},\n  questions[] {question, "answer": pt::text(answer)}\n}),\n    competitionSections[] {\n      heading, "text": pt::text(body), "contentText": body [] {\n  title, heading, alt, caption, description, address, "text": pt::text(body),\n  image {alt, caption},\n  cards[] {title, description, linkText},\n  questions[] {question, "answer": pt::text(answer)}\n},\n      fixtures[] {round, date, race, "reportText": pt::text(report)},\n      years[] {year, "text": pt::text(body), "contentText": body [] {\n  title, heading, alt, caption, description, address, "text": pt::text(body),\n  image {alt, caption},\n  cards[] {title, description, linkText},\n  questions[] {question, "answer": pt::text(answer)}\n}},\n      "trailingText": pt::text(trailingBody), "trailingContent": trailingBody [] {\n  title, heading, alt, caption, description, address, "text": pt::text(body),\n  image {alt, caption},\n  cards[] {title, description, linkText},\n  questions[] {question, "answer": pt::text(answer)}\n}\n    },\n    reportSections[] {heading, year, "text": pt::text(body), "contentText": body [] {\n  title, heading, alt, caption, description, address, "text": pt::text(body),\n  image {alt, caption},\n  cards[] {title, description, linkText},\n  questions[] {question, "answer": pt::text(answer)}\n}},\n    eventCalendar {title, description, linkText},\n    eventSections[] {heading, introduction, cards[] {title, description, linkText}}\n  }\n': SearchArticlesQueryResult;
-    '\n  *[_type == "article" && slug.current == $slug][0] {\n    title, summary, seo {description, image {..., asset->{_id, metadata {dimensions}}}}, body [] {\n  ...,\n  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},\n  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},\n  _type == "contentCards" => {cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}},\n  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}\n}, mapAddress, mapDirectionsUrl,\n    competitionSections[] {\n      ..., body [] {\n  ...,\n  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},\n  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},\n  _type == "contentCards" => {cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}},\n  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}\n}, fixtures[] {..., report},\n      years[] {..., body [] {\n  ...,\n  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},\n  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},\n  _type == "contentCards" => {cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}},\n  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}\n}}, trailingBody [] {\n  ...,\n  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},\n  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},\n  _type == "contentCards" => {cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}},\n  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}\n}\n    },\n    reportSections[] {..., body [] {\n  ...,\n  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},\n  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},\n  _type == "contentCards" => {cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}},\n  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}\n}}\n  }\n': ArticleQueryResult;
-    '\n  *[_type == "article" && _id == $id][0] {\n    title, summary, seo {description, image {..., asset->{_id, metadata {dimensions}}}}, body [] {\n  ...,\n  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},\n  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},\n  _type == "contentCards" => {cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}},\n  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}\n},\n    eventCalendar {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n},\n    eventSections[] {_key, heading, introduction, category, cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}}\n  }\n': PageArticleQueryResult;
+    '\n  *[_type == "article" && defined(slug.current)] {\n    _id, title, summary, "slug": slug.current,\n    "bodyText": select(count(eventSections) > 0 || count(competitionSections) > 0 || count(reportSections) > 0 || count(recordSections) > 0 => "", pt::text(body)),\n    "contentText": select(count(eventSections) > 0 || count(competitionSections) > 0 || count(reportSections) > 0 || count(recordSections) > 0 => [], body [] {\n  title, heading, alt, caption, description, address, "text": pt::text(body),\n  image {alt, caption},\n  cards[] {title, description, linkText},\n  questions[] {question, "answer": pt::text(answer)}\n}),\n    competitionSections[] {\n      heading, "text": pt::text(body), "contentText": body [] {\n  title, heading, alt, caption, description, address, "text": pt::text(body),\n  image {alt, caption},\n  cards[] {title, description, linkText},\n  questions[] {question, "answer": pt::text(answer)}\n},\n      fixtures[] {round, date, race, "reportText": pt::text(report)},\n      years[] {year, "text": pt::text(body), "contentText": body [] {\n  title, heading, alt, caption, description, address, "text": pt::text(body),\n  image {alt, caption},\n  cards[] {title, description, linkText},\n  questions[] {question, "answer": pt::text(answer)}\n}},\n      "trailingText": pt::text(trailingBody), "trailingContent": trailingBody [] {\n  title, heading, alt, caption, description, address, "text": pt::text(body),\n  image {alt, caption},\n  cards[] {title, description, linkText},\n  questions[] {question, "answer": pt::text(answer)}\n}\n    },\n    reportSections[] {heading, year, "text": pt::text(body), "contentText": body [] {\n  title, heading, alt, caption, description, address, "text": pt::text(body),\n  image {alt, caption},\n  cards[] {title, description, linkText},\n  questions[] {question, "answer": pt::text(answer)}\n}},\n    recordSections[] {\n      heading, "text": pt::text(body), "contentText": body [] {\n  title, heading, alt, caption, description, address, "text": pt::text(body),\n  image {alt, caption},\n  cards[] {title, description, linkText},\n  questions[] {question, "answer": pt::text(answer)}\n},\n      results[] {category, name, result, event, date}, selections[] {name, event, competition, date}\n    },\n    eventCalendar {title, description, linkText},\n    eventSections[] {heading, introduction, cards[] {title, description, linkText}}\n  }\n': SearchArticlesQueryResult;
+    '\n  *[_type == "article" && (slug.current == $slug || $slug in previousSlugs)] | order((slug.current == $slug) desc)[0] {\n    _id, "slug": slug.current, layout, eyebrow, competitionName, title, summary, seo {description, image {..., asset->{_id, metadata {dimensions}}}}, body [] {\n  ...,\n  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},\n  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},\n  _type == "contentCards" => {cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}},\n  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}\n}, mapAddress, mapDirectionsUrl,\n    competitionSections[] {\n      ..., body [] {\n  ...,\n  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},\n  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},\n  _type == "contentCards" => {cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}},\n  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}\n}, fixtures[] {..., report},\n      years[] {..., body [] {\n  ...,\n  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},\n  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},\n  _type == "contentCards" => {cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}},\n  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}\n}}, trailingBody [] {\n  ...,\n  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},\n  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},\n  _type == "contentCards" => {cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}},\n  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}\n}\n    },\n    reportSections[] {..., body [] {\n  ...,\n  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},\n  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},\n  _type == "contentCards" => {cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}},\n  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}\n}},\n    recordSections[] {..., body [] {\n  ...,\n  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},\n  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},\n  _type == "contentCards" => {cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}},\n  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}\n}}\n  }\n': ArticleQueryResult;
+    '\n  *[_type == "article" && _id == $id][0] {\n    eyebrow, title, summary, seo {description, image {..., asset->{_id, metadata {dimensions}}}}, body [] {\n  ...,\n  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},\n  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},\n  _type == "contentCards" => {cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}},\n  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}\n},\n    eventCalendar {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n},\n    eventSections[] {_key, heading, introduction, category, cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}}\n  }\n': PageArticleQueryResult;
     '\n  *[_id == "siteNavigation" && _type == "siteNavigation"][0] {\n    items[] {_key, label, kind, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n},\n      links[] {_key, label, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}}},\n    footerLinks[] {_key, label, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}}\n  }\n': SiteNavigationQueryResult;
-    '\n  *[_type == "sitePage" && (slug.current == $slug || $slug in previousSlugs)] {\n    _id, title, introduction, "slug": slug.current, seo {description, image {..., asset->{_id, metadata {dimensions}}}},\n    body [] {\n  ...,\n  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},\n  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},\n  _type == "contentCards" => {cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}},\n  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}\n}\n  }\n': SitePageQueryResult;
+    '\n  *[_type == "sitePage" && (slug.current == $slug || $slug in previousSlugs)] {\n    _id, eyebrow, title, introduction, "slug": slug.current, seo {description, image {..., asset->{_id, metadata {dimensions}}}},\n    body [] {\n  ...,\n  _type == "contentImage" => {..., asset->{_id, metadata {dimensions}}},\n  _type == "contentDownload" => {file {asset->{url, originalFilename, size}}},\n  _type == "contentCards" => {cards[] {\n  _key, title, description, linkText, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}, image {..., asset->{_id, metadata {dimensions}}}\n}},\n  _type == "contentTextImage" => {image {..., asset->{_id, metadata {dimensions}}}}\n}\n  }\n': SitePageQueryResult;
     '\n  *[_type == "sitePage" && defined(slug.current)] {\n    _id, title, introduction, "slug": slug.current, "bodyText": pt::text(body),\n    "contentText": body [] {\n  title, heading, alt, caption, description, address, "text": pt::text(body),\n  image {alt, caption},\n  cards[] {title, description, linkText},\n  questions[] {question, "answer": pt::text(answer)}\n}\n  }\n': SearchSitePagesQueryResult;
     '\n  *[_id == $id && _type in ["weeklyRunsPage", "joiningPage"]][0] {\n    pageTitle, eyebrow, headingFirst, headingHighlight, introduction,\n    mainEyebrow, mainHeading, mainBody, primaryLink, secondaryBody,\n    asideEyebrow, asideHeading, asideBody,\n    cardsEyebrow, cardsHeading, cardsIntroduction, cards, moreLink, seo {description, image {..., asset->{_id, metadata {dimensions}}}}\n  }\n': ClubInfoPageQueryResult;
     '\n  *[_id == "clubContacts" && _type == "clubContacts"][0] {\n    membershipRole, membershipEmail, trialEmailSubject, additionalContacts\n  }\n': ClubContactsQueryResult;
     '\n  *[_id == $id && _type in ["beginnersPage", "aboutPage"]][0] {\n    _type, pageTitle, hero, course, preparation, information, story, contact, seo {description, image {..., asset->{_id, metadata {dimensions}}}}\n  }\n': SectionedClubPageQueryResult;
     '\n  *[_id in ["beginnersPage", "aboutPage"] && _type in ["beginnersPage", "aboutPage"]] {\n    _id, _type, pageTitle, hero,\n    course {eyebrow, heading, "text": pt::text(body)},\n    preparation {heading, "text": pt::text(body), button},\n    information {eyebrow, heading, "text": pt::text(body), link},\n    story {eyebrow, heading, "text": pt::text(body), button},\n    contact\n  }\n': SearchSectionedClubPagesQueryResult;
     '\n  *[_id in ["weeklyRunsPage", "joiningPage"] && _type in ["weeklyRunsPage", "joiningPage"]] {\n    _id, pageTitle, introduction,\n    "bodyText": pt::text(mainBody),\n    "secondaryText": pt::text(secondaryBody),\n    "asideText": pt::text(asideBody),\n    headingFirst, headingHighlight, mainHeading, asideHeading,\n    cardsHeading, cardsIntroduction, cards, primaryLink, moreLink\n  }\n': SearchClubPagesQueryResult;
-    '\n  *[_id == $id && _type == "sectionPage"][0] {\n    title, introduction, seo {description, image {..., asset->{_id, metadata {dimensions}}}},\n    cards[] {_key, title, description, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}}\n  }\n': SectionPageQueryResult;
+    '\n  *[_id == $id && _type == "sectionPage"][0] {\n    eyebrow, title, introduction, seo {description, image {..., asset->{_id, metadata {dimensions}}}},\n    cards[] {_key, title, description, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}}\n  }\n': SectionPageQueryResult;
     '\n  *[_type == "sectionPage"] {_id, title, introduction, cards[] {title, description}}\n': SearchSectionPagesQueryResult;
     '\n  *[_id == "knowledgeBasePage" && _type == "knowledgeBasePage"][0] {\n    eyebrow, headingFirst, headingHighlight, introduction, seo {description, image {..., asset->{_id, metadata {dimensions}}}}\n  }\n': KnowledgeBasePageQueryResult;
-    '\n  *[_id == "siteFooter" && _type == "siteFooter"][0] {\n    slogan, meetingPlace, meetingArea, mapUrl, closingLine\n  }\n': SiteFooterQueryResult;
+    '\n  *[_id == "siteFooter" && _type == "siteFooter"][0] {\n    linksHeading, contactHeading, slogan, meetingPlace, meetingArea, mapUrl, closingLine\n  }\n': SiteFooterQueryResult;
+    '\n  *[_id == "siteDetails" && _type == "siteDetails"][0] {\n    clubName, nameFirstLine, nameSecondLine, homeTitle, description, pageLabel, articleLabel,\n    logo {..., asset->{_id, metadata {dimensions}}},\n    joinButton {label, "link": link {\n  kind, existing, url, "target": page->{_id, _type, "slug": slug.current}\n}}\n  }\n': SiteDetailsQueryResult;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

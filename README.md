@@ -8,7 +8,7 @@ Linked 3D cards are clickable across their full surface, without a visible arrow
 
 Original-site webpage links are replaced by internal destinations or removed when they only link back to the same content. The Beginners updates link targets its course information section. Original-site PDF downloads remain available by request; this cleanup does not move or delete them, and existing drafts are left untouched.
 
-Club records uses expandable distance/representative sections with accessible, horizontally scrollable tables; the first distance opens initially. Record holders, times, venues, dates, fastest-time markers and result links come from the existing Sanity content. Club awards uses annual-category cards, expandable criteria and nomination guidance, plus a timetable derived from the dates in that guidance. No winners or dates are invented. Both retain unrecognised content and links, and require no Sanity content migration or Studio deployment. Edit their existing articles under Members → Records and awards. Website code deployment is required to enable these layouts on Cloudflare.
+Club records uses expandable distance/representative sections with accessible, horizontally scrollable tables; the first distance opens initially. Record holders, times, venues, dates, fastest-time markers and result links come from separate rows in Sanity (see **Editing club records** below). Club awards uses annual-category cards, expandable criteria and nomination guidance, plus a timetable derived from the dates in that guidance. No winners or dates are invented. Both retain unrecognised content and links, and require no Sanity content migration or Studio deployment. Edit their existing articles under Members → Records and awards. Website code deployment is required to enable these layouts on Cloudflare.
 
 ## Getting started
 
@@ -41,7 +41,7 @@ Member events now has **Calendar box** and **Member event sections** fields. Edi
 
 In **All pages → Website pages**, create a page, enter its title and generate its **Page address**. Add an introduction and page content, then Publish. Pages appear at `/pages/your-address` and in website search. Content supports paragraphs, headings, lists and links, plus images with required alternative text and optional captions, downloadable documents, linked cards with optional images, and expandable FAQs. Image cropping and focal points are supported. Uploaded downloads should be public documents, never sensitive information or video.
 
-When changing a page address, copy the old ending into **Previous addresses** before publishing (for example, `summer-trip`, not `/pages/summer-trip`). Old addresses permanently redirect to the current one. Keep all previous addresses; validation prevents duplicates and addresses already used by other pages, including their old addresses. Page references automatically follow address changes.
+Changing a page or article address fills in **Previous addresses** with the old one automatically, and publishing is blocked if it is missing. Old addresses permanently redirect to the current one. Keep all previous addresses; validation prevents duplicates and addresses already used by other pages, including their old addresses. Page references automatically follow address changes.
 
 Website pages and knowledge base articles share the same **Page content** blocks. Add a **Content section** for a heading and rich text, choosing plain, sage or peach in its **Layout** tab. Add **Text beside an image** for text, an image with alternative text and an optional caption; choose left or right on desktop. Phones always show text first, then the image. Use a **Highlight box** for information, a reminder or an announcement, with an optional heading and rich text. Each new block opens on **Content**, with optional layout choices and sensible defaults. Drag blocks to reorder them. Colours, spacing, typography and responsive behaviour stay controlled by the website.
 
@@ -65,7 +65,7 @@ Cloudflare preview has not been enabled. To support other editors remotely, prov
 
 **Reports to members** has a **Meetings and reports** editor. Add one item per meeting, enter its title and year, and add its document links or notes. No heading format is needed. Leave the year blank for general information. Keep same-year meetings together; the latest year is shown and previous years are collapsed automatically.
 
-**Grand Prix** (`grand-prix` or `grand-prix-YYYY`) and **Yacht Races** have **Competition sections**. Add or reorder separate information, fixture or previous-years sections. Section headings are ordinary labels, not instructions to the website. A fixture has separate Round, Date / timing, Race / location and optional report/results links. Previous years have individual year numbers and rich-text results or winners. The website supplies the raised sections, fixture rows, quick links and collapsed archives.
+Articles with the **Competition** page layout (Grand Prix and Yacht Races) have **Competition sections**, and a **Competition short name** used on previous-year boxes. Add or reorder separate information, fixture or previous-years sections. Section headings are ordinary labels, not instructions to the website. A fixture has separate Round, Date / timing, Race / location and optional report/results links. Previous years have individual year numbers and rich-text results or winners. The website supplies the raised sections, fixture rows, quick links and collapsed archives.
 
 Existing copy and links were converted without replacing the original Page content. Published documents and existing drafts are converted independently; unpublished draft changes are never included in the published document. The old body is hidden once structured fields exist, but retained for the previously deployed website and legacy rendering. Search uses the new fields, not the stale old body. Ordinary articles and the existing structured Member events editor remain unchanged. Deploy the updated website to Cloudflare before relying on these edits on the public site.
 
@@ -74,6 +74,16 @@ The repeatable conversion is `scripts/structure-articles.mjs`. Run it through th
 Where we meet uses the Sanity article with slug `location`. Its directions and meeting information remain editable in Studio. The **Map address** field controls the responsive, lazy-loaded Google Map, without an API key; **Google Maps directions link** controls the directions button and must begin with `https://`. Both fields are required for this article and hidden on other articles. If the meeting location changes, update the map address, directions link and article text together, then Publish. Deploy the updated Studio and website once to enable these fields; subsequent map edits do not require deployment. No other article receives this map layout.
 
 The website needs `NEXT_PUBLIC_SANITY_PROJECT_ID=5ep6tsbr` and `NEXT_PUBLIC_SANITY_DATASET=production` in its `.env.local` and hosting environment. Published content is public and does not require a token. Run `npm run typegen` in the Studio after changing its schema or the site's Sanity queries.
+
+### Site details, page layouts and club records
+
+- **Website settings → Site details** holds the club name, logo (also the browser tab icon), the button at the top of every page, the homepage browser title, the general Google description and the usual small labels. Pages and articles can override their small label. Footer headings are in **Footer**.
+- **Page layout** on an article chooses its special boxes and editors: Competition, Records tables, Meetings and reports, Club awards, People with photos, or Location with a map. Layouts no longer depend on the page address. The list is in `app/article-layouts.ts`, shared with the Studio.
+- **Old article addresses** redirect to the current one. `/knowledge-base/` addresses for Member events and Petts Wood 10K go to `/events` and `/petts-wood-10k`.
+
+#### Editing club records
+
+Open **Members → Records and awards → Club records**, then **Records**. Choose a distance and click a row to update the age category, record holder, time or distance, venue, results link and date. Turn on **Fastest overall** for the # marker, or leave the record holder blank to show “Currently unclaimed”. County and country selections have their own rows. The old text version stays in the article's hidden Page content and is not shown.
 
 ### Section pages, footer and search descriptions
 

@@ -42,8 +42,8 @@ export const articlesQuery = defineQuery(`
 export const searchArticlesQuery = defineQuery(`
   *[_type == "article" && defined(slug.current)] {
     _id, title, summary, "slug": slug.current,
-    "bodyText": select(count(eventSections) > 0 || count(competitionSections) > 0 || count(reportSections) > 0 => "", pt::text(body)),
-    "contentText": select(count(eventSections) > 0 || count(competitionSections) > 0 || count(reportSections) > 0 => [], body ${contentTextProjection}),
+    "bodyText": select(count(eventSections) > 0 || count(competitionSections) > 0 || count(reportSections) > 0 || count(recordSections) > 0 => "", pt::text(body)),
+    "contentText": select(count(eventSections) > 0 || count(competitionSections) > 0 || count(reportSections) > 0 || count(recordSections) > 0 => [], body ${contentTextProjection}),
     competitionSections[] {
       heading, "text": pt::text(body), "contentText": body ${contentTextProjection},
       fixtures[] {round, date, race, "reportText": pt::text(report)},
@@ -51,25 +51,30 @@ export const searchArticlesQuery = defineQuery(`
       "trailingText": pt::text(trailingBody), "trailingContent": trailingBody ${contentTextProjection}
     },
     reportSections[] {heading, year, "text": pt::text(body), "contentText": body ${contentTextProjection}},
+    recordSections[] {
+      heading, "text": pt::text(body), "contentText": body ${contentTextProjection},
+      results[] {category, name, result, event, date}, selections[] {name, event, competition, date}
+    },
     eventCalendar {title, description, linkText},
     eventSections[] {heading, introduction, cards[] {title, description, linkText}}
   }
 `)
 
 export const articleQuery = defineQuery(`
-  *[_type == "article" && slug.current == $slug][0] {
-    title, summary, ${seoProjection}, body ${bodyProjection}, mapAddress, mapDirectionsUrl,
+  *[_type == "article" && (slug.current == $slug || $slug in previousSlugs)] | order((slug.current == $slug) desc)[0] {
+    _id, "slug": slug.current, layout, eyebrow, competitionName, title, summary, ${seoProjection}, body ${bodyProjection}, mapAddress, mapDirectionsUrl,
     competitionSections[] {
       ..., body ${bodyProjection}, fixtures[] {..., report},
       years[] {..., body ${bodyProjection}}, trailingBody ${bodyProjection}
     },
-    reportSections[] {..., body ${bodyProjection}}
+    reportSections[] {..., body ${bodyProjection}},
+    recordSections[] {..., body ${bodyProjection}}
   }
 `)
 
 export const pageArticleQuery = defineQuery(`
   *[_type == "article" && _id == $id][0] {
-    title, summary, ${seoProjection}, body ${bodyProjection},
+    eyebrow, title, summary, ${seoProjection}, body ${bodyProjection},
     eventCalendar ${cardProjection},
     eventSections[] {_key, heading, introduction, category, cards[] ${cardProjection}}
   }
@@ -85,7 +90,7 @@ export const siteNavigationQuery = defineQuery(`
 
 export const sitePageQuery = defineQuery(`
   *[_type == "sitePage" && (slug.current == $slug || $slug in previousSlugs)] {
-    _id, title, introduction, "slug": slug.current, ${seoProjection},
+    _id, eyebrow, title, introduction, "slug": slug.current, ${seoProjection},
     body ${bodyProjection}
   }
 `)
@@ -142,7 +147,7 @@ export const searchClubPagesQuery = defineQuery(`
 
 export const sectionPageQuery = defineQuery(`
   *[_id == $id && _type == "sectionPage"][0] {
-    title, introduction, ${seoProjection},
+    eyebrow, title, introduction, ${seoProjection},
     cards[] {_key, title, description, "link": link ${linkProjection}}
   }
 `)
@@ -159,6 +164,14 @@ export const knowledgeBasePageQuery = defineQuery(`
 
 export const siteFooterQuery = defineQuery(`
   *[_id == "siteFooter" && _type == "siteFooter"][0] {
-    slogan, meetingPlace, meetingArea, mapUrl, closingLine
+    linksHeading, contactHeading, slogan, meetingPlace, meetingArea, mapUrl, closingLine
+  }
+`)
+
+export const siteDetailsQuery = defineQuery(`
+  *[_id == "siteDetails" && _type == "siteDetails"][0] {
+    clubName, nameFirstLine, nameSecondLine, homeTitle, description, pageLabel, articleLabel,
+    logo ${imageProjection},
+    joinButton {label, "link": link ${linkProjection}}
   }
 `)
